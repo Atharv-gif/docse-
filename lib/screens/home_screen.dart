@@ -5,6 +5,7 @@ import '../theme/colors.dart';
 
 import '../widgets/horizontal_scroll_card.dart';
 import '../widgets/feature_card.dart';
+import 'health_chat_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -88,7 +89,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       subtitle: "Chat with a health expert",
                       color: AppColors.healthChat,
                       icon: Icons.chat_bubble_rounded,
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const HealthChatScreen(),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
