@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  // Backgrounds
+  static const Color backgroundLight = Colors.white;
+  static const Color backgroundDark = Color(0xFF1E1E1E);
+
+  static const Color cardLight = Color(0xFFF5F5F5);
+  static const Color cardDark = Color(0xFF2C2C2C);
+
+  static const Color background = Color(
+    0xFFF5F7FA,
+  ); // Keeping for legacy reference if needed, or replace usage
+  static const Color cardBackground = Colors.white;
+
+  // Nav Bar
+  static const Color navBarLight = Color(0xFFF0F0F0); // Slightly greyish
+  static const Color navBarDark = Color(0xFFBDBDBD); // Light grey
+  static const Color navBarIconActive = Color(0xFF6C63FF); // Vibrant Purple
+  static const Color navBarIconInactive = Color(0xFF8E8E93);
+
+  // Feature Cards
+  static const Color symptomAnalysis = Color(0xFF6C63FF); // Vibrant Purple
+  static const Color healthChat = Color(0xFFFF6584); // Vibrant Pink
+
+  static const Color diet = Color(0xFF4ECDC4); // Vibrant Teal
+  static const Color tips = Color(0xFFFFD93D); // Vibrant Yellow
+  static const Color exercise = Color(0xFFFF8C42); // Vibrant Orange
+
+  // Trackers
+  static const Color hydration = Color(0xFF4FACFE); // Bright Blue
+  static const Color medication = Color(0xFFA18CD1); // Soft Purple
+  static const Color cycle = Color(0xFFFF9A9E); // Soft Pink
+  static const Color weight = Color(0xFF84FAB0); // Mint Green
+  static const Color calories = Color(0xFFFDA085); // Peach
+
+  // Text
+  static const Color textPrimary = Color(0xFF2D3436);
+  static const Color textSecondary = Color(0xFF636E72);
+  static const Color textWhite = Colors.white;
+}

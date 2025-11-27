@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../theme/colors.dart';
+
+import '../widgets/horizontal_scroll_card.dart';
+import '../widgets/feature_card.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  void _scrollLeft() {
+    _scrollController.animateTo(
+      _scrollController.offset - 280,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _scrollRight() {
+    _scrollController.animateTo(
+      _scrollController.offset + 280,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 100),
+        physics: const BouncingScrollPhysics(),
+        children: [
+          Text(
+            "Hello, User",
+            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              fontFamily: GoogleFonts.poppins().fontFamily,
+            ),
+          ).animate().fadeIn().slideX(),
+          const SizedBox(height: 8),
+          Text(
+            "How are you feeling today?",
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.color?.withOpacity(0.7),
+              fontFamily: GoogleFonts.inter().fontFamily,
+            ),
+          ).animate().fadeIn().slideX(delay: 100.ms),
+          const SizedBox(height: 32),
+
+          // Horizontal Scroll Section
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                height: 220,
+                child: ListView(
+                  controller: _scrollController,
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  clipBehavior: Clip.none,
+                  children: [
+                    HorizontalScrollCard(
+                      title: "Symptom Analysis",
+                      subtitle: "Check your symptoms with AI",
+                      color: AppColors.symptomAnalysis,
+                      icon: Icons.analytics_rounded,
+                      onTap: () {},
+                    ),
+                    HorizontalScrollCard(
+                      title: "Health Chat",
+                      subtitle: "Chat with a health expert",
+                      color: AppColors.healthChat,
+                      icon: Icons.chat_bubble_rounded,
+                      onTap: () {},
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: -12,
+                child: IconButton(
+                  onPressed: _scrollLeft,
+                  icon: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 8,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.arrow_back_ios_rounded,
+                      size: 16,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -12,
+                child: IconButton(
+                  onPressed: _scrollRight,
+                  icon: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 8,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ).animate().fadeIn().slideY(begin: 0.2, delay: 200.ms),
+
+          const SizedBox(height: 32),
+          Text(
+            "Features",
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              fontFamily: GoogleFonts.poppins().fontFamily,
+            ),
+          ).animate().fadeIn(delay: 300.ms),
+          const SizedBox(height: 16),
+
+          // Features Grid
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final crossAxisCount = constraints.maxWidth > 600 ? 4 : 2;
+              return GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: crossAxisCount,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.3,
+                children: [
+                  FeatureCard(
+                    title: "Diet Plan",
+                    color: AppColors.diet,
+                    icon: Icons.restaurant_menu_rounded,
+                    onTap: () {},
+                  ),
+                  FeatureCard(
+                    title: "Health Tips",
+                    color: AppColors.tips,
+                    icon: Icons.lightbulb_rounded,
+                    onTap: () {},
+                  ),
+                  FeatureCard(
+                    title: "Exercise",
+                    color: AppColors.exercise,
+                    icon: Icons.fitness_center_rounded,
+                    onTap: () {},
+                  ),
+                ],
+              );
+            },
+          ).animate().fadeIn().scale(delay: 400.ms),
+        ],
+      ),
+    );
+  }
+}
