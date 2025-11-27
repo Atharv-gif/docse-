@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
+import '../widgets/animated_gradient_background.dart';
 import 'home_screen.dart';
 import 'trackers_screen.dart';
 import 'options_screen.dart';
@@ -42,34 +43,39 @@ class _MainScaffoldState extends State<MainScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Stack(
-        children: [
-          PageView(
-            controller: _pageController,
-            onPageChanged: (index) {
-              setState(() {
-                _currentIndex = index;
-              });
-            },
-            physics: const BouncingScrollPhysics(),
-            children: [
-              const HomeScreen(),
-              const TrackersScreen(),
-              OptionsScreen(themeNotifier: widget.themeNotifier),
-            ],
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: CustomBottomNavBar(
-              currentIndex: _currentIndex,
-              onTap: _onNavTap,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return AnimatedGradientBackground(
+      isDarkTheme: isDark,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Stack(
+          children: [
+            PageView(
+              controller: _pageController,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              physics: const BouncingScrollPhysics(),
+              children: [
+                const HomeScreen(),
+                const TrackersScreen(),
+                OptionsScreen(themeNotifier: widget.themeNotifier),
+              ],
             ),
-          ),
-        ],
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: CustomBottomNavBar(
+                currentIndex: _currentIndex,
+                onTap: _onNavTap,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
