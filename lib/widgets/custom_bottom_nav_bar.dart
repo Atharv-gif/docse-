@@ -19,7 +19,7 @@ class CustomBottomNavBar extends StatelessWidget {
         ? AppColors.navBarDark
         : AppColors.navBarLight;
 
-    final inactiveIconColor = Colors.black38;
+    final inactiveIconColor = isDark ? Colors.white60 : Colors.black38;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 24, left: 24, right: 24),

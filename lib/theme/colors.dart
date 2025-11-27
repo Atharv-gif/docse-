@@ -15,7 +15,7 @@ class AppColors {
 
   // Nav Bar
   static const Color navBarLight = Color(0xFFF0F0F0); // Slightly greyish
-  static const Color navBarDark = Color(0xFFBDBDBD); // Light grey
+  static const Color navBarDark = Color(0xFF2C2C2C); // Matches cardDark
   static const Color navBarIconActive = Color(0xFF6C63FF); // Vibrant Purple
   static const Color navBarIconInactive = Color(0xFF8E8E93);
 
