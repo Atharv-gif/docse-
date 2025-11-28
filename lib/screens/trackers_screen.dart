@@ -6,11 +6,46 @@ import '../theme/colors.dart';
 import '../widgets/tracker_card.dart';
 import 'weight_tracker_screen.dart';
 
-class TrackersScreen extends StatelessWidget {
+import 'package:fl_chart/fl_chart.dart';
+import '../services/database_helper.dart';
+
+class TrackersScreen extends StatefulWidget {
   const TrackersScreen({super.key});
 
   @override
+  State<TrackersScreen> createState() => _TrackersScreenState();
+}
+
+class _TrackersScreenState extends State<TrackersScreen> {
+  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+  List<Map<String, dynamic>> _weightHistory = [];
+  double? _currentWeight;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final weights = await _dbHelper.getWeights();
+    if (mounted) {
+      setState(() {
+        _weightHistory = weights;
+        if (weights.isNotEmpty) {
+          _currentWeight = weights.last['weight'] as double;
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Reload data when screen comes into focus (simple way is to rely on build, but better to trigger on nav back)
+    // For now, we rely on the fact that popping back might trigger a rebuild or we can pass a callback.
+    // To be safe, let's reload on build or use RouteAware.
+    // Actually, simpler: just call _loadData() when navigating back.
+
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 100),
@@ -72,17 +107,19 @@ class TrackersScreen extends StatelessWidget {
                   ),
                   TrackerCard(
                     title: "Weight",
-                    value: "65",
+                    value: _currentWeight?.toStringAsFixed(1) ?? "65",
                     unit: "kg",
                     color: AppColors.weight,
                     icon: Icons.monitor_weight_rounded,
-                    onTap: () {
-                      Navigator.push(
+                    chart: _weightHistory.length > 1 ? _buildMiniChart() : null,
+                    onTap: () async {
+                      await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const WeightTrackerScreen(),
                         ),
                       );
+                      _loadData(); // Refresh data on return
                     },
                   ),
                   TrackerCard(
@@ -97,6 +134,49 @@ class TrackersScreen extends StatelessWidget {
               );
             },
           ).animate().fadeIn().scale(delay: 200.ms),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMiniChart() {
+    // Filter last 30 days for mini chart
+    final now = DateTime.now();
+    final cutoff = now.subtract(const Duration(days: 30));
+    final filteredData = _weightHistory.where((entry) {
+      final date = DateTime.parse(entry['date'] as String);
+      return date.isAfter(cutoff);
+    }).toList();
+
+    if (filteredData.isEmpty) return const SizedBox.shrink();
+
+    final spots = filteredData.map((e) {
+      final date = DateTime.parse(e['date'] as String);
+      return FlSpot(
+        date.millisecondsSinceEpoch.toDouble(),
+        e['weight'] as double,
+      );
+    }).toList();
+
+    return LineChart(
+      LineChartData(
+        gridData: FlGridData(show: false),
+        titlesData: FlTitlesData(show: false),
+        borderData: FlBorderData(show: false),
+        lineTouchData: LineTouchData(enabled: false),
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: true,
+            color: AppColors.weight,
+            barWidth: 2,
+            isStrokeCapRound: true,
+            dotData: FlDotData(show: false),
+            belowBarData: BarAreaData(
+              show: true,
+              color: AppColors.weight.withOpacity(0.2),
+            ),
+          ),
         ],
       ),
     );

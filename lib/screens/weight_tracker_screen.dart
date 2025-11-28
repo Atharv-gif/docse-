@@ -411,7 +411,16 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
       );
     }).toList();
 
+    double minWeight = filteredData
+        .map((e) => e['weight'] as double)
+        .reduce((a, b) => a < b ? a : b);
+    double maxWeight = filteredData
+        .map((e) => e['weight'] as double)
+        .reduce((a, b) => a > b ? a : b);
+
     return LineChartData(
+      minY: minWeight - 30,
+      maxY: maxWeight + 30,
       gridData: FlGridData(show: false),
       titlesData: FlTitlesData(
         leftTitles: AxisTitles(
