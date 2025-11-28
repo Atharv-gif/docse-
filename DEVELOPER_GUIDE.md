@@ -71,7 +71,60 @@ The app uses a centralized `AppColors` class.
 -   **Body**: Inter (`GoogleFonts.inter`)
 
 ### UI Patterns
--   **Glassmorphism**: Used in `CustomBottomNavBar` and cards (blur, semi-transparent white/black).
+
+#### Glassmorphism Design
+The app employs a consistent glassmorphism effect across multiple UI components for a modern, premium feel.
+
+**Visual Characteristics:**
+-   **Blur Effect**: `BackdropFilter` with `ImageFilter.blur(sigmaX: 10, sigmaY: 10)`
+-   **Semi-Transparent Backgrounds**: 
+    -   Dark mode: `Color(0xFF2C2C3E)` at 70% opacity (blue-gray tint)
+    -   Light mode: `Color(0xFFE8F4F8)` at 80% opacity (light blue tint)
+-   **Borders**: White borders with theme-aware opacity (10% dark, 50% light), width 1.5px
+-   **Shadows**: Subtle black shadow (`opacity: 0.1`, blur: 20px, offset: (0, 10))
+
+**Implementation Pattern:**
+```dart
+ClipRRect(
+  borderRadius: BorderRadius.circular(24),
+  child: BackdropFilter(
+    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+    child: Container(
+      decoration: BoxDecoration(
+        color: isDark 
+            ? const Color(0xFF2C2C3E).withOpacity(0.7)
+            : const Color(0xFFE8F4F8).withOpacity(0.8),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: isDark 
+              ? Colors.white.withOpacity(0.1)
+              : Colors.white.withOpacity(0.5),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: // Your content here
+    ),
+  ),
+)
+```
+
+**Used In:**
+-   `CustomBottomNavBar`: Navigation bar at the bottom
+-   `FeatureCard`: Feature cards on Home Screen
+-   `TrackerCard`: Health tracker cards on Trackers Screen
+
+**Performance Considerations:**
+-   Moderate blur radius (10px) balances aesthetics with performance
+-   `ClipRRect` is used judiciously to maintain smooth scrolling
+
+#### Other Design Elements
 -   **Animated Gradients**: `AnimatedGradientBackground` creates a soothing, moving background effect using `LinearGradient` and `Alignment` transitions.
 -   **Hero Images**: High-quality Unsplash images used in headers (`HomeScreen`, `WeightTrackerScreen`).
 
