@@ -3,7 +3,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'screens/main_scaffold.dart';
 import 'theme/colors.dart';
 
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
 void main() {
+  if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
   runApp(const MyApp());
 }
 

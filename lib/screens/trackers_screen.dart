@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/colors.dart';
 
 import '../widgets/tracker_card.dart';
+import 'weight_tracker_screen.dart';
 
 class TrackersScreen extends StatelessWidget {
   const TrackersScreen({super.key});
@@ -75,7 +76,14 @@ class TrackersScreen extends StatelessWidget {
                     unit: "kg",
                     color: AppColors.weight,
                     icon: Icons.monitor_weight_rounded,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const WeightTrackerScreen(),
+                        ),
+                      );
+                    },
                   ),
                   TrackerCard(
                     title: "Calories",
