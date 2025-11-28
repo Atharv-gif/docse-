@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/colors.dart';
@@ -15,52 +16,63 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = isDark
-        ? AppColors.navBarDark
-        : AppColors.navBarLight;
 
     final inactiveIconColor = isDark ? Colors.white60 : Colors.black38;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 24, left: 24, right: 24),
-      child: Container(
-        height: 70,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(35),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(35),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            height: 70,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? AppColors.navBarDark.withOpacity(0.7)
+                  : AppColors.navBarLight.withOpacity(0.8),
+              borderRadius: BorderRadius.circular(35),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withOpacity(0.1)
+                    : Colors.white.withOpacity(0.5),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _buildNavItem(
-              0,
-              Icons.home_rounded,
-              'Home',
-              isDark,
-              inactiveIconColor,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildNavItem(
+                  0,
+                  Icons.home_rounded,
+                  'Home',
+                  isDark,
+                  inactiveIconColor,
+                ),
+                _buildNavItem(
+                  1,
+                  Icons.access_time_filled_rounded,
+                  'Trackers',
+                  isDark,
+                  inactiveIconColor,
+                ),
+                _buildNavItem(
+                  2,
+                  Icons.person_rounded,
+                  'Profile',
+                  isDark,
+                  inactiveIconColor,
+                ),
+              ],
             ),
-            _buildNavItem(
-              1,
-              Icons.access_time_filled_rounded,
-              'Trackers',
-              isDark,
-              inactiveIconColor,
-            ),
-            _buildNavItem(
-              2,
-              Icons.person_rounded,
-              'Profile',
-              isDark,
-              inactiveIconColor,
-            ),
-          ],
+          ),
         ),
       ),
     );
