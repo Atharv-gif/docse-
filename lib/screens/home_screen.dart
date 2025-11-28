@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:math';
 import '../theme/colors.dart';
 
 import '../widgets/horizontal_scroll_card.dart';
@@ -16,6 +17,35 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
+  late String _randomMessage;
+
+  final List<String> _healthMessages = [
+    "How are you feeling today?",
+    "Let's chat about your health!",
+    "Are you hydrated enough?",
+    "Don't forget to take a break!",
+    "Time for a quick stretch?",
+    "How's your energy level?",
+    "Remember to eat your greens!",
+    "Did you sleep well last night?",
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _randomMessage = _healthMessages[Random().nextInt(_healthMessages.length)];
+  }
+
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) {
+      return "Good Morning";
+    } else if (hour < 17) {
+      return "Good Afternoon";
+    } else {
+      return "Good Evening";
+    }
+  }
 
   void _scrollLeft() {
     _scrollController.animateTo(
@@ -103,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Hello, User",
+                                "${_getGreeting()}, User",
                                 style: Theme.of(context).textTheme.headlineLarge
                                     ?.copyWith(
                                       fontWeight: FontWeight.bold,
@@ -113,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ).animate().fadeIn().slideX(),
                               const SizedBox(height: 8),
                               Text(
-                                "How are you feeling today?",
+                                _randomMessage,
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
                                       color: Theme.of(context)
