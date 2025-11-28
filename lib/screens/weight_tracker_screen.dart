@@ -427,6 +427,12 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
         .map((e) => e['weight'] as double)
         .reduce((a, b) => a > b ? a : b);
 
+    // Adjust min/max to include target weight if it exists
+    if (_targetWeight != null) {
+      minWeight = minWeight < _targetWeight! ? minWeight : _targetWeight!;
+      maxWeight = maxWeight > _targetWeight! ? maxWeight : _targetWeight!;
+    }
+
     return LineChartData(
       minY: minWeight - 30,
       maxY: maxWeight + 30,
@@ -460,6 +466,18 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
         rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
       ),
       borderData: FlBorderData(show: false),
+      extraLinesData: _targetWeight != null
+          ? ExtraLinesData(
+              horizontalLines: [
+                HorizontalLine(
+                  y: _targetWeight!,
+                  color: Colors.red,
+                  strokeWidth: 2,
+                  dashArray: [5, 5],
+                ),
+              ],
+            )
+          : null,
       lineBarsData: [
         LineChartBarData(
           spots: spots,

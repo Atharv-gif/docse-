@@ -20,6 +20,7 @@ class _TrackersScreenState extends State<TrackersScreen> {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
   List<Map<String, dynamic>> _weightHistory = [];
   double? _currentWeight;
+  double? _targetWeight;
 
   @override
   void initState() {
@@ -29,12 +30,14 @@ class _TrackersScreenState extends State<TrackersScreen> {
 
   Future<void> _loadData() async {
     final weights = await _dbHelper.getWeights();
+    final target = await _dbHelper.getTargetWeight();
     if (mounted) {
       setState(() {
         _weightHistory = weights;
         if (weights.isNotEmpty) {
           _currentWeight = weights.last['weight'] as double;
         }
+        _targetWeight = target;
       });
     }
   }
@@ -178,6 +181,12 @@ class _TrackersScreenState extends State<TrackersScreen> {
         .map((e) => e['weight'] as double)
         .reduce((a, b) => a > b ? a : b);
 
+    // Adjust min/max to include target weight if it exists
+    if (_targetWeight != null) {
+      minWeight = minWeight < _targetWeight! ? minWeight : _targetWeight!;
+      maxWeight = maxWeight > _targetWeight! ? maxWeight : _targetWeight!;
+    }
+
     final chartColor = Theme.of(context).brightness == Brightness.dark
         ? AppColors
               .weight // Mint green for dark theme
@@ -191,6 +200,18 @@ class _TrackersScreenState extends State<TrackersScreen> {
         titlesData: FlTitlesData(show: false),
         borderData: FlBorderData(show: false),
         lineTouchData: LineTouchData(enabled: false),
+        extraLinesData: _targetWeight != null
+            ? ExtraLinesData(
+                horizontalLines: [
+                  HorizontalLine(
+                    y: _targetWeight!,
+                    color: Colors.red,
+                    strokeWidth: 1.5,
+                    dashArray: [4, 4],
+                  ),
+                ],
+              )
+            : null,
         lineBarsData: [
           LineChartBarData(
             spots: spots,
