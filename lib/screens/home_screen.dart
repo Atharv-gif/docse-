@@ -41,161 +41,251 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 100),
-        physics: const BouncingScrollPhysics(),
+    return Scaffold(
+      body: Stack(
         children: [
-          Text(
-            "Hello, User",
-            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              fontFamily: GoogleFonts.poppins().fontFamily,
+          // Hero Image Layer
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 350,
+            child: Image.network(
+              'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=3270&auto=format&fit=crop',
+              fit: BoxFit.cover,
             ),
-          ).animate().fadeIn().slideX(),
-          const SizedBox(height: 8),
-          Text(
-            "How are you feeling today?",
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.color?.withOpacity(0.7),
-              fontFamily: GoogleFonts.inter().fontFamily,
-            ),
-          ).animate().fadeIn().slideX(delay: 100.ms),
-          const SizedBox(height: 32),
+          ),
 
-          // Horizontal Scroll Section
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox(
-                height: 220,
-                child: ListView(
-                  controller: _scrollController,
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  clipBehavior: Clip.none,
-                  children: [
-                    HorizontalScrollCard(
-                      title: "Symptom Analysis",
-                      subtitle: "Check your symptoms with AI",
-                      color: AppColors.symptomAnalysis,
-                      icon: Icons.analytics_rounded,
-                      onTap: () {},
+          // Content Layer
+          Positioned.fill(
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                // Transparent spacer to show the image
+                SliverToBoxAdapter(child: SizedBox(height: 280)),
+
+                // The Sliding Card
+                SliverToBoxAdapter(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(32),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, -5),
+                        ),
+                      ],
                     ),
-                    HorizontalScrollCard(
-                      title: "Health Chat",
-                      subtitle: "Chat with a health expert",
-                      color: AppColors.healthChat,
-                      icon: Icons.chat_bubble_rounded,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const HealthChatScreen(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 12),
+                        // Drag Handle (Optional visual cue)
+                        Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: Colors.grey.withOpacity(0.3),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
                           ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: -12,
-                child: IconButton(
-                  onPressed: _scrollLeft,
-                  icon: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 8,
                         ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.arrow_back_ios_rounded,
-                      size: 16,
-                      color: Colors.grey,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: -12,
-                child: IconButton(
-                  onPressed: _scrollRight,
-                  icon: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 8,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 16,
-                      color: Colors.grey,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ).animate().fadeIn().slideY(begin: 0.2, delay: 200.ms),
+                        const SizedBox(height: 24),
 
-          const SizedBox(height: 32),
-          Text(
-            "Features",
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              fontFamily: GoogleFonts.poppins().fontFamily,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Hello, User",
+                                style: Theme.of(context).textTheme.headlineLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily:
+                                          GoogleFonts.poppins().fontFamily,
+                                    ),
+                              ).animate().fadeIn().slideX(),
+                              const SizedBox(height: 8),
+                              Text(
+                                "How are you feeling today?",
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.color
+                                          ?.withOpacity(0.7),
+                                      fontFamily:
+                                          GoogleFonts.inter().fontFamily,
+                                    ),
+                              ).animate().fadeIn().slideX(delay: 100.ms),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 32),
+
+                        // Horizontal Scroll Section
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              height: 220,
+                              child: ListView(
+                                controller: _scrollController,
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                clipBehavior: Clip.none,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                ),
+                                children: [
+                                  HorizontalScrollCard(
+                                    title: "Symptom Analysis",
+                                    subtitle: "Check your symptoms with AI",
+                                    color: AppColors.symptomAnalysis,
+                                    icon: Icons.analytics_rounded,
+                                    onTap: () {},
+                                  ),
+                                  const SizedBox(width: 16),
+                                  HorizontalScrollCard(
+                                    title: "Health Chat",
+                                    subtitle: "Chat with a health expert",
+                                    color: AppColors.healthChat,
+                                    icon: Icons.chat_bubble_rounded,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const HealthChatScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              left: 12,
+                              child: IconButton(
+                                onPressed: _scrollLeft,
+                                icon: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).cardColor,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 8,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.arrow_back_ios_rounded,
+                                    size: 16,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              right: 12,
+                              child: IconButton(
+                                onPressed: _scrollRight,
+                                icon: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).cardColor,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 8,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    size: 16,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ).animate().fadeIn().slideY(begin: 0.2, delay: 200.ms),
+
+                        const SizedBox(height: 32),
+
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Text(
+                            "Features",
+                            style: Theme.of(context).textTheme.headlineMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: GoogleFonts.poppins().fontFamily,
+                                ),
+                          ).animate().fadeIn(delay: 300.ms),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Features Grid
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final crossAxisCount = constraints.maxWidth > 600
+                                  ? 4
+                                  : 2;
+                              return GridView.count(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                crossAxisCount: crossAxisCount,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 1.3,
+                                children: [
+                                  FeatureCard(
+                                    title: "Diet Plan",
+                                    color: AppColors.diet,
+                                    icon: Icons.restaurant_menu_rounded,
+                                    onTap: () {},
+                                  ),
+                                  FeatureCard(
+                                    title: "Health Tips",
+                                    color: AppColors.tips,
+                                    icon: Icons.lightbulb_rounded,
+                                    onTap: () {},
+                                  ),
+                                  FeatureCard(
+                                    title: "Exercise",
+                                    color: AppColors.exercise,
+                                    icon: Icons.fitness_center_rounded,
+                                    onTap: () {},
+                                  ),
+                                ],
+                              );
+                            },
+                          ).animate().fadeIn().scale(delay: 400.ms),
+                        ),
+
+                        const SizedBox(height: 100), // Bottom padding
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ).animate().fadeIn(delay: 300.ms),
-          const SizedBox(height: 16),
-
-          // Features Grid
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final crossAxisCount = constraints.maxWidth > 600 ? 4 : 2;
-              return GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: crossAxisCount,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.3,
-                children: [
-                  FeatureCard(
-                    title: "Diet Plan",
-                    color: AppColors.diet,
-                    icon: Icons.restaurant_menu_rounded,
-                    onTap: () {},
-                  ),
-                  FeatureCard(
-                    title: "Health Tips",
-                    color: AppColors.tips,
-                    icon: Icons.lightbulb_rounded,
-                    onTap: () {},
-                  ),
-                  FeatureCard(
-                    title: "Exercise",
-                    color: AppColors.exercise,
-                    icon: Icons.fitness_center_rounded,
-                    onTap: () {},
-                  ),
-                ],
-              );
-            },
-          ).animate().fadeIn().scale(delay: 400.ms),
+          ),
         ],
       ),
     );
