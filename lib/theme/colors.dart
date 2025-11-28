@@ -27,12 +27,18 @@ class AppColors {
   static const Color tips = Color(0xFFFFD93D); // Vibrant Yellow
   static const Color exercise = Color(0xFFFF8C42); // Vibrant Orange
 
-  // Trackers
+  // Trackers (Dark Mode)
   static const Color hydration = Color(0xFF4FACFE); // Bright Blue
   static const Color medication = Color(0xFFA18CD1); // Soft Purple
   static const Color cycle = Color(0xFFFF9A9E); // Soft Pink
   static const Color weight = Color(0xFF84FAB0); // Mint Green
   static const Color calories = Color(0xFFFDA085); // Peach
+
+  // Trackers (Light Mode - More Saturated)
+  static const Color hydrationLight = Color(0xFF1E88E5); // Deep Blue
+  static const Color medicationLight = Color(0xFF7E57C2); // Deep Purple
+  static const Color cycleLight = Color(0xFFE91E63); // Deep Pink
+  static const Color caloriesLight = Color(0xFFFF6F00); // Deep Orange
 
   // Text
   static const Color textPrimary = Color(0xFF2D3436);

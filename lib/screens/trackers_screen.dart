@@ -85,7 +85,9 @@ class _TrackersScreenState extends State<TrackersScreen> {
                     title: "Hydration",
                     value: "1.2",
                     unit: "L",
-                    color: AppColors.hydration,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.hydration
+                        : AppColors.hydrationLight,
                     icon: Icons.water_drop_rounded,
                     onTap: () {},
                   ),
@@ -93,7 +95,9 @@ class _TrackersScreenState extends State<TrackersScreen> {
                     title: "Medication",
                     value: "2",
                     unit: "Left",
-                    color: AppColors.medication,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.medication
+                        : AppColors.medicationLight,
                     icon: Icons.medication_rounded,
                     onTap: () {},
                   ),
@@ -101,7 +105,9 @@ class _TrackersScreenState extends State<TrackersScreen> {
                     title: "Cycle",
                     value: "12",
                     unit: "Day",
-                    color: AppColors.cycle,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.cycle
+                        : AppColors.cycleLight,
                     icon: Icons.calendar_month_rounded,
                     onTap: () {},
                   ),
@@ -131,7 +137,9 @@ class _TrackersScreenState extends State<TrackersScreen> {
                     title: "Calories",
                     value: "1,200",
                     unit: "kcal",
-                    color: AppColors.calories,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.calories
+                        : AppColors.caloriesLight,
                     icon: Icons.local_fire_department_rounded,
                     onTap: () {},
                   ),

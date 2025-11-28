@@ -65,6 +65,11 @@ The app uses a centralized `AppColors` class.
 -   **Theme Awareness**: Colors are designed to adapt to Light and Dark modes.
 -   **Specific Logic**:
     -   **Weight Tracker**: Uses Mint Green (`#84FAB0`) in Dark Mode and a Darker Green (`#2D9F5D`) in Light Mode for better contrast.
+    -   **Tracker Icons**: The hydration, medication, cycle, and calories tracker cards use more saturated colors in Light Mode for better visibility:
+        -   **Hydration**: Deep Blue (`#1E88E5`) in Light Mode, Bright Blue (`#4FACFE`) in Dark Mode
+        -   **Medication**: Deep Purple (`#7E57C2`) in Light Mode, Soft Purple (`#A18CD1`) in Dark Mode
+        -   **Cycle**: Deep Pink (`#E91E63`) in Light Mode, Soft Pink (`#FF9A9E`) in Dark Mode
+        -   **Calories**: Deep Orange (`#FF6F00`) in Light Mode, Peach (`#FDA085`) in Dark Mode
 
 ### Typography
 -   **Headings**: Poppins (`GoogleFonts.poppins`)
