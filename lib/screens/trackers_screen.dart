@@ -109,7 +109,12 @@ class _TrackersScreenState extends State<TrackersScreen> {
                     title: "Weight",
                     value: _currentWeight?.toStringAsFixed(1) ?? "65",
                     unit: "kg",
-                    color: AppColors.weight,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors
+                              .weight // Mint green for dark theme
+                        : const Color(
+                            0xFF2D9F5D,
+                          ), // Darker green for light theme
                     icon: Icons.monitor_weight_rounded,
                     chart: _weightHistory.length > 1 ? _buildMiniChart() : null,
                     onTap: () async {
@@ -165,6 +170,11 @@ class _TrackersScreenState extends State<TrackersScreen> {
         .map((e) => e['weight'] as double)
         .reduce((a, b) => a > b ? a : b);
 
+    final chartColor = Theme.of(context).brightness == Brightness.dark
+        ? AppColors
+              .weight // Mint green for dark theme
+        : const Color(0xFF2D9F5D); // Darker green for light theme
+
     return LineChart(
       LineChartData(
         minY: minWeight - 30,
@@ -177,13 +187,13 @@ class _TrackersScreenState extends State<TrackersScreen> {
           LineChartBarData(
             spots: spots,
             isCurved: true,
-            color: AppColors.weight,
+            color: chartColor,
             barWidth: 2,
             isStrokeCapRound: true,
             dotData: FlDotData(show: false),
             belowBarData: BarAreaData(
               show: true,
-              color: AppColors.weight.withOpacity(0.2),
+              color: chartColor.withOpacity(0.2),
             ),
           ),
         ],

@@ -200,7 +200,9 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                       Icons.add_circle_outline,
                                       size: 32,
                                     ),
-                                    color: AppColors.weight,
+                                    color: isDark
+                                        ? AppColors.weight
+                                        : const Color(0xFF2D9F5D),
                                   ),
                                 ],
                               ),
@@ -280,8 +282,10 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                             if (states.contains(
                                               MaterialState.selected,
                                             )) {
-                                              return AppColors.weight
-                                                  .withOpacity(0.2);
+                                              final color = isDark
+                                                  ? AppColors.weight
+                                                  : const Color(0xFF2D9F5D);
+                                              return color.withOpacity(0.2);
                                             }
                                             return Colors.transparent;
                                           }),
@@ -358,7 +362,12 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(icon, color: AppColors.weight),
+                Icon(
+                  icon,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.weight
+                      : const Color(0xFF2D9F5D),
+                ),
                 if (onTap != null)
                   Icon(
                     Icons.edit,
@@ -455,13 +464,14 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
         LineChartBarData(
           spots: spots,
           isCurved: true,
-          color: AppColors.weight,
+          color: isDark ? AppColors.weight : const Color(0xFF2D9F5D),
           barWidth: 3,
           isStrokeCapRound: true,
           dotData: FlDotData(show: true),
           belowBarData: BarAreaData(
             show: true,
-            color: AppColors.weight.withOpacity(0.2),
+            color: (isDark ? AppColors.weight : const Color(0xFF2D9F5D))
+                .withOpacity(0.2),
           ),
         ),
       ],
