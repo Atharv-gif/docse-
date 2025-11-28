@@ -323,19 +323,31 @@ class _HomeScreenState extends State<HomeScreen> {
                                     children: [
                                       FeatureCard(
                                         title: "Diet Plan",
-                                        color: AppColors.diet,
+                                        color:
+                                            Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? AppColors.diet
+                                            : AppColors.dietLight,
                                         icon: Icons.restaurant_menu_rounded,
                                         onTap: () {},
                                       ),
                                       FeatureCard(
                                         title: "Health Tips",
-                                        color: AppColors.tips,
+                                        color:
+                                            Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? AppColors.tips
+                                            : AppColors.tipsLight,
                                         icon: Icons.lightbulb_rounded,
                                         onTap: () {},
                                       ),
                                       FeatureCard(
                                         title: "Exercise",
-                                        color: AppColors.exercise,
+                                        color:
+                                            Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? AppColors.exercise
+                                            : AppColors.exerciseLight,
                                         icon: Icons.fitness_center_rounded,
                                         onTap: () {},
                                       ),

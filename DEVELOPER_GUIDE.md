@@ -70,6 +70,10 @@ The app uses a centralized `AppColors` class.
         -   **Medication**: Deep Purple (`#7E57C2`) in Light Mode, Soft Purple (`#A18CD1`) in Dark Mode
         -   **Cycle**: Deep Pink (`#E91E63`) in Light Mode, Soft Pink (`#FF9A9E`) in Dark Mode
         -   **Calories**: Deep Orange (`#FF6F00`) in Light Mode, Peach (`#FDA085`) in Dark Mode
+    -   **Feature Card Icons**: The diet, tips, and exercise feature cards use more vibrant colors in Light Mode for better visibility:
+        -   **Diet Plan**: Deep Teal (`#00897B`) in Light Mode, Vibrant Teal (`#4ECDC4`) in Dark Mode
+        -   **Health Tips**: Deep Amber (`#FFA000`) in Light Mode, Vibrant Yellow (`#FFD93D`) in Dark Mode
+        -   **Exercise**: Deep Orange (`#E65100`) in Light Mode, Vibrant Orange (`#FF8C42`) in Dark Mode
 
 ### Typography
 -   **Headings**: Poppins (`GoogleFonts.poppins`)

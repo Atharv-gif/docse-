@@ -19,13 +19,18 @@ class AppColors {
   static const Color navBarIconActive = Color(0xFF6C63FF); // Vibrant Purple
   static const Color navBarIconInactive = Color(0xFF8E8E93);
 
-  // Feature Cards
+  // Feature Cards (Dark Mode)
   static const Color symptomAnalysis = Color(0xFF6C63FF); // Vibrant Purple
   static const Color healthChat = Color(0xFFFF6584); // Vibrant Pink
 
   static const Color diet = Color(0xFF4ECDC4); // Vibrant Teal
   static const Color tips = Color(0xFFFFD93D); // Vibrant Yellow
   static const Color exercise = Color(0xFFFF8C42); // Vibrant Orange
+
+  // Feature Cards (Light Mode - More Saturated)
+  static const Color dietLight = Color(0xFF00897B); // Deep Teal
+  static const Color tipsLight = Color(0xFFFFA000); // Deep Amber
+  static const Color exerciseLight = Color(0xFFE65100); // Deep Orange
 
   // Trackers (Dark Mode)
   static const Color hydration = Color(0xFF4FACFE); // Bright Blue
