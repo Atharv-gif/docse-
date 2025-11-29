@@ -77,4 +77,89 @@ CREATE TABLE preferences (
     }
     return null;
   }
+
+  // User Details Operations
+  Future<void> setUserName(String name) async {
+    final db = await instance.database;
+    await db.insert('preferences', {
+      'key': 'user_name',
+      'value': name,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<String?> getUserName() async {
+    final db = await instance.database;
+    final result = await db.query(
+      'preferences',
+      where: 'key = ?',
+      whereArgs: ['user_name'],
+    );
+    if (result.isNotEmpty) {
+      return result.first['value'] as String;
+    }
+    return null;
+  }
+
+  Future<void> setUserDob(DateTime dob) async {
+    final db = await instance.database;
+    await db.insert('preferences', {
+      'key': 'user_dob',
+      'value': dob.toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<DateTime?> getUserDob() async {
+    final db = await instance.database;
+    final result = await db.query(
+      'preferences',
+      where: 'key = ?',
+      whereArgs: ['user_dob'],
+    );
+    if (result.isNotEmpty) {
+      return DateTime.tryParse(result.first['value'] as String);
+    }
+    return null;
+  }
+
+  Future<void> setUserSex(String sex) async {
+    final db = await instance.database;
+    await db.insert('preferences', {
+      'key': 'user_sex',
+      'value': sex,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<String?> getUserSex() async {
+    final db = await instance.database;
+    final result = await db.query(
+      'preferences',
+      where: 'key = ?',
+      whereArgs: ['user_sex'],
+    );
+    if (result.isNotEmpty) {
+      return result.first['value'] as String;
+    }
+    return null;
+  }
+
+  Future<void> setUserHeight(double heightCm) async {
+    final db = await instance.database;
+    await db.insert('preferences', {
+      'key': 'user_height',
+      'value': heightCm.toString(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<double?> getUserHeight() async {
+    final db = await instance.database;
+    final result = await db.query(
+      'preferences',
+      where: 'key = ?',
+      whereArgs: ['user_height'],
+    );
+    if (result.isNotEmpty) {
+      return double.tryParse(result.first['value'] as String);
+    }
+    return null;
+  }
 }

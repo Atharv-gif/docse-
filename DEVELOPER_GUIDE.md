@@ -144,8 +144,8 @@ A comprehensive module for tracking weight with persistence and visualization.
 
 1.  **Database (`DatabaseHelper`)**:
     -   **Singleton**: Ensures a single DB connection.
-    -   **Tables**: `weight_entries` (id, weight, date) and `preferences` (target_weight).
-    -   **Methods**: `addWeight`, `getWeights`, `setTargetWeight`.
+    -   **Tables**: `weight_entries` (id, weight, date) and `preferences` (target_weight, user_name, user_dob, user_sex, user_height).
+    -   **Methods**: `addWeight`, `getWeights`, `setTargetWeight`, `setUserName`, `setUserDob`, `setUserSex`, `setUserHeight`.
 
 2.  **Visualization (`WeightTrackerScreen`)**:
     -   **Library**: `fl_chart`.
