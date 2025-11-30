@@ -19,6 +19,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
   List<Map<String, dynamic>> _weightHistory = [];
   double? _targetWeight;
   double? _currentWeight;
+  double? _userHeight; // in cm
   ChartPeriod _chartPeriod = ChartPeriod.weekly;
 
   @override
@@ -30,6 +31,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
   Future<void> _loadData() async {
     final weights = await _dbHelper.getWeights();
     final target = await _dbHelper.getTargetWeight();
+    final height = await _dbHelper.getUserHeight();
 
     setState(() {
       _weightHistory = weights;
@@ -37,6 +39,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
         _currentWeight = weights.last['weight'] as double;
       }
       _targetWeight = target;
+      _userHeight = height;
     });
   }
 
@@ -235,6 +238,15 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                   ),
                                 ],
                               ),
+
+                              const SizedBox(height: 32),
+
+                              // BMI Section
+                              if (_currentWeight != null && _userHeight != null)
+                                _buildBMISection(context, isDark)
+                              else
+                                _buildMissingHeightAlert(context, isDark),
+
                               const SizedBox(height: 32),
 
                               // Graph Header & Filter
@@ -393,6 +405,190 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildMissingHeightAlert(BuildContext context, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withOpacity(0.05)
+            : Colors.orange.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.1)
+              : Colors.orange.withOpacity(0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.info_outline_rounded,
+            color: isDark ? Colors.white70 : Colors.orange,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              "Set your height in Settings to unlock BMI insights.",
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBMISection(BuildContext context, bool isDark) {
+    final heightM = _userHeight! / 100;
+    final bmi = _currentWeight! / (heightM * heightM);
+    final (category, color) = _getBMICategory(bmi);
+
+    // Healthy Range: BMI 18.5 - 24.9
+    final minHealthy = 18.5 * heightM * heightM;
+    final maxHealthy = 24.9 * heightM * heightM;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "BMI Calculator",
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: color.withOpacity(0.5)),
+                ),
+                child: Text(
+                  category,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                bmi.toStringAsFixed(1),
+                style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                  height: 1.0,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  "kg/m²",
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          // Simple Gauge
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: SizedBox(
+              height: 8,
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 185,
+                    child: Container(color: Colors.blue.withOpacity(0.3)),
+                  ), // Underweight
+                  Expanded(
+                    flex: 64,
+                    child: Container(color: Colors.green),
+                  ), // Normal (18.5-24.9)
+                  Expanded(
+                    flex: 50,
+                    child: Container(color: Colors.orange),
+                  ), // Overweight (25-29.9)
+                  Expanded(
+                    flex: 100,
+                    child: Container(color: Colors.red),
+                  ), // Obese
+                ],
+              ),
+            ),
+          ),
+          // Indicator
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Map BMI 10-40 to width
+              final clampedBMI = bmi.clamp(10.0, 40.0);
+              final percent = (clampedBMI - 10) / 30;
+              return Padding(
+                padding: EdgeInsets.only(left: constraints.maxWidth * percent),
+                child: Icon(Icons.arrow_drop_up, color: color, size: 24),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.black12 : Colors.white54,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.health_and_safety_outlined,
+                  size: 20,
+                  color: isDark ? Colors.white70 : Colors.black54,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    "Healthy weight for your height:\n${minHealthy.toStringAsFixed(1)} kg - ${maxHealthy.toStringAsFixed(1)} kg",
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(height: 1.4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  (String, Color) _getBMICategory(double bmi) {
+    if (bmi < 18.5) return ("Underweight", Colors.orange);
+    if (bmi < 25) return ("Normal", Colors.green);
+    if (bmi < 30) return ("Overweight", Colors.orange);
+    return ("Obese", Colors.red);
   }
 
   LineChartData _buildChartData(bool isDark) {
