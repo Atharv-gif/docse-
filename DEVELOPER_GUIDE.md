@@ -10,6 +10,7 @@ Vibrant Health is a Flutter-based health tracking application that features a mo
 -   **Framework**: Flutter & Dart
 -   **Database**: SQLite (`sqflite`)
 -   **Charts**: `fl_chart`
+-   **Storage**: `sqflite` (Structured Data), `shared_preferences` (Simple Key-Value)
 -   **Animations**: `flutter_animate`, Custom Animations
 -   **Typography**: `google_fonts`
 
@@ -169,7 +170,25 @@ Displays a grid of health metrics.
     -   Converted to `StatefulWidget` to fetch data on init.
     -   **Auto-Refresh**: Reloads data when returning from `WeightTrackerScreen` to keep the dashboard in sync.
 
-### C. Home Screen
+    -   **Auto-Refresh**: Reloads data when returning from `WeightTrackerScreen` to keep the dashboard in sync.
+
+### C. Hydration Tracker Feature
+A dedicated module for tracking daily water intake with 7-day history.
+
+1.  **Storage (`HydrationRepository`)**:
+    -   **Library**: `shared_preferences`.
+    -   **Data Model**:
+        -   Daily Intake: Key `hydration_date_YYYY-MM-DD` (Integer in ml).
+        -   Goal: Key `hydration_goal` (Integer in ml).
+    -   **Logic**: Keeps data for the last 7 days; older data is cleared to maintain performance.
+
+2.  **Visualization (`HydrationTrackerScreen`)**:
+    -   **Custom Chart**: Uses a `Row` of `Container`s with calculated heights for a glassmorphic bar chart effect.
+    -   **Progress**: Linear progress indicator showing daily achievement.
+    -   **Recommendation**: Calculates recommended intake (Weight * 35ml) using weight from `DatabaseHelper`.
+    -   **Smart Hints**: Displays a recommendation hint on the main screen. If weight is missing, prompts the user to add it in the Weight Tracker.
+
+### D. Home Screen
 -   **Slivers**: Uses `CustomScrollView` and `SliverToBoxAdapter` for complex scrolling layouts.
 -   **Animation**: Cards animate in using `flutter_animate` (fadeIn, slideX).
 

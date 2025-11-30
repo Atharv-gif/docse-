@@ -5,6 +5,7 @@ import '../theme/colors.dart';
 
 import '../widgets/tracker_card.dart';
 import 'weight_tracker_screen.dart';
+import 'hydration_tracker_screen.dart';
 
 import 'package:fl_chart/fl_chart.dart';
 import '../services/database_helper.dart';
@@ -92,7 +93,14 @@ class _TrackersScreenState extends State<TrackersScreen> {
                         ? AppColors.hydration
                         : AppColors.hydrationLight,
                     icon: Icons.water_drop_rounded,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const HydrationTrackerScreen(),
+                        ),
+                      );
+                    },
                   ),
                   TrackerCard(
                     title: "Medication",
