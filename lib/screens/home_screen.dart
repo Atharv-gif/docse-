@@ -8,6 +8,7 @@ import '../widgets/animated_gradient_background.dart';
 import '../widgets/horizontal_scroll_card.dart';
 import '../widgets/feature_card.dart';
 import 'health_chat_screen.dart';
+import '../services/database_helper.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,6 +20,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
   late String _randomMessage;
+  String _userName = "User";
 
   final List<String> _healthMessages = [
     "How are you feeling today?",
@@ -35,6 +37,18 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _randomMessage = _healthMessages[Random().nextInt(_healthMessages.length)];
+    _loadUserName();
+  }
+
+  Future<void> _loadUserName() async {
+    final name = await DatabaseHelper.instance.getUserName();
+    if (name != null && name.isNotEmpty) {
+      if (mounted) {
+        setState(() {
+          _userName = name;
+        });
+      }
+    }
   }
 
   String _getGreeting() {
@@ -150,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "${_getGreeting()}, User",
+                                    "${_getGreeting()}, $_userName",
                                     style: Theme.of(context)
                                         .textTheme
                                         .headlineLarge
