@@ -188,6 +188,11 @@ A dedicated module for tracking daily water intake with 7-day history.
     -   **Recommendation**: Calculates recommended intake (Weight * 35ml) using weight from `DatabaseHelper`.
     -   **Smart Hints**: Displays a recommendation hint on the main screen. If weight is missing, prompts the user to add it in the Weight Tracker.
 
+3.  **Animation (`WaterGlassWidget`)**:
+    -   **CustomPainter**: Draws a glass shape with a semi-transparent texture and reflection.
+    -   **Wave Effect**: Uses a sine wave function driven by an `AnimationController` to simulate water movement.
+    -   **Integration**: Displayed in the `TrackerCard` on the main dashboard when hydration data is available.
+
 ### D. Home Screen
 -   **Slivers**: Uses `CustomScrollView` and `SliverToBoxAdapter` for complex scrolling layouts.
 -   **Animation**: Cards animate in using `flutter_animate` (fadeIn, slideX).
