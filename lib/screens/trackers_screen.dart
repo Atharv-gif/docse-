@@ -4,11 +4,13 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/colors.dart';
 
 import '../widgets/tracker_card.dart';
+import '../widgets/water_glass_widget.dart';
 import 'weight_tracker_screen.dart';
 import 'hydration_tracker_screen.dart';
 
 import 'package:fl_chart/fl_chart.dart';
 import '../services/database_helper.dart';
+import '../services/hydration_repository.dart';
 
 class TrackersScreen extends StatefulWidget {
   const TrackersScreen({super.key});
@@ -19,9 +21,14 @@ class TrackersScreen extends StatefulWidget {
 
 class _TrackersScreenState extends State<TrackersScreen> {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+  final HydrationRepository _hydrationRepo = HydrationRepository();
+
   List<Map<String, dynamic>> _weightHistory = [];
   double? _currentWeight;
   double? _targetWeight;
+
+  int _todayHydration = 0;
+  int _hydrationGoal = 2000;
 
   @override
   void initState() {
@@ -32,6 +39,11 @@ class _TrackersScreenState extends State<TrackersScreen> {
   Future<void> _loadData() async {
     final weights = await _dbHelper.getWeights();
     final target = await _dbHelper.getTargetWeight();
+
+    final today = DateTime.now();
+    final hydration = await _hydrationRepo.getIntake(today);
+    final goal = await _hydrationRepo.getGoal();
+
     if (mounted) {
       setState(() {
         _weightHistory = weights;
@@ -39,6 +51,8 @@ class _TrackersScreenState extends State<TrackersScreen> {
           _currentWeight = weights.last['weight'] as double;
         }
         _targetWeight = target;
+        _todayHydration = hydration;
+        _hydrationGoal = goal;
       });
     }
   }
@@ -87,19 +101,33 @@ class _TrackersScreenState extends State<TrackersScreen> {
                 children: [
                   TrackerCard(
                     title: "Hydration",
-                    value: "1.2",
+                    value: (_todayHydration / 1000).toStringAsFixed(1),
                     unit: "L",
                     color: Theme.of(context).brightness == Brightness.dark
                         ? AppColors.hydration
                         : AppColors.hydrationLight,
                     icon: Icons.water_drop_rounded,
-                    onTap: () {
-                      Navigator.push(
+                    chart: _todayHydration > 0
+                        ? Center(
+                            child: WaterGlassWidget(
+                              percentage: (_todayHydration / _hydrationGoal)
+                                  .clamp(0.0, 1.0),
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.hydration
+                                  : AppColors.hydrationLight,
+                            ),
+                          )
+                        : null,
+                    onTap: () async {
+                      await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const HydrationTrackerScreen(),
                         ),
                       );
+                      _loadData();
                     },
                   ),
                   TrackerCard(
