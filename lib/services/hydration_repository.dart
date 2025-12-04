@@ -1,8 +1,10 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
+import 'dart:convert';
 
 class HydrationRepository {
   static const String _goalKey = 'hydration_goal';
+  static const String _customContainersKey = 'hydration_custom_containers';
   static const String _prefix = 'hydration_date_';
 
   Future<SharedPreferences> get _prefs async =>
@@ -48,6 +50,32 @@ class HydrationRepository {
   Future<int> getGoal() async {
     final prefs = await _prefs;
     return prefs.getInt(_goalKey) ?? 2000; // Default 2000ml
+  }
+
+  Future<List<Map<String, dynamic>>> getCustomContainers() async {
+    final prefs = await _prefs;
+    final String? jsonStr = prefs.getString(_customContainersKey);
+    if (jsonStr == null) return [];
+    try {
+      final List<dynamic> decoded = jsonDecode(jsonStr);
+      return decoded.cast<Map<String, dynamic>>();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<void> addCustomContainer(String name, int amount) async {
+    final containers = await getCustomContainers();
+    containers.add({'name': name, 'amount': amount});
+    final prefs = await _prefs;
+    await prefs.setString(_customContainersKey, jsonEncode(containers));
+  }
+
+  Future<void> removeCustomContainer(String name) async {
+    final containers = await getCustomContainers();
+    containers.removeWhere((c) => c['name'] == name);
+    final prefs = await _prefs;
+    await prefs.setString(_customContainersKey, jsonEncode(containers));
   }
 
   Future<void> clearOldData() async {

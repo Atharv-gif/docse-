@@ -22,6 +22,7 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
   int _dailyGoal = 2000;
   int _recommendedGoal = 0;
   Map<DateTime, int> _weeklyHistory = {};
+  List<Map<String, dynamic>> _customContainers = [];
   bool _isLoading = true;
 
   @override
@@ -38,6 +39,7 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
     final intake = await _repository.getIntake(today);
     final goal = await _repository.getGoal();
     final history = await _repository.getWeeklyIntake();
+    final containers = await _repository.getCustomContainers();
 
     // Load weight for recommendation
     final weights = await _dbHelper.getWeights();
@@ -58,6 +60,7 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
         _dailyGoal = goal;
         _recommendedGoal = recommended;
         _weeklyHistory = history;
+        _customContainers = containers;
         _isLoading = false;
       });
     }
@@ -160,6 +163,76 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
               final goal = int.tryParse(controller.text);
               if (goal != null && goal > 0) {
                 await _repository.setGoal(goal);
+                if (mounted) {
+                  Navigator.pop(context);
+                  _loadData();
+                }
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _quickAdd(int amount) async {
+    await _repository.addIntake(amount, DateTime.now());
+    if (mounted) {
+      _loadData();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Added $amount ml'),
+          duration: const Duration(seconds: 1),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _addCustomContainer() async {
+    final nameController = TextEditingController();
+    final amountController = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add Custom Container'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: 'Name',
+                hintText: 'e.g. My Bottle',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: amountController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Amount (ml)',
+                hintText: 'e.g. 750',
+                border: OutlineInputBorder(),
+                suffixText: 'ml',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final name = nameController.text.trim();
+              final amount = int.tryParse(amountController.text);
+              if (name.isNotEmpty && amount != null && amount > 0) {
+                await _repository.addCustomContainer(name, amount);
                 if (mounted) {
                   Navigator.pop(context);
                   _loadData();
@@ -338,6 +411,10 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
                                   ],
                                 ),
                               ),
+                              const SizedBox(height: 32),
+
+                              // Quick Add Section
+                              _buildQuickAddSection(context, primaryColor),
                               const SizedBox(height: 32),
 
                               // Progress Indicator
@@ -559,6 +636,171 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
             ],
           );
         }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildQuickAddSection(BuildContext context, Color primaryColor) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Quick Add",
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 100,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            children: [
+              _buildQuickAddButton(
+                context,
+                "Glass",
+                250,
+                Icons.local_drink,
+                primaryColor,
+              ),
+              const SizedBox(width: 12),
+              _buildQuickAddButton(
+                context,
+                "Bottle",
+                500,
+                Icons.water_drop,
+                primaryColor,
+              ),
+              const SizedBox(width: 12),
+              ..._customContainers.map((container) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: _buildQuickAddButton(
+                    context,
+                    container['name'],
+                    container['amount'],
+                    Icons.water,
+                    primaryColor,
+                    isCustom: true,
+                  ),
+                );
+              }),
+              _buildAddCustomButton(context, primaryColor),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickAddButton(
+    BuildContext context,
+    String label,
+    int amount,
+    IconData icon,
+    Color color, {
+    bool isCustom = false,
+  }) {
+    return InkWell(
+      onTap: () => _quickAdd(amount),
+      onLongPress: isCustom
+          ? () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Delete Container?'),
+                  content: Text('Remove "$label" from quick add?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text(
+                        'Delete',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm == true) {
+                await _repository.removeCustomContainer(label);
+                _loadData();
+              }
+            }
+          : null,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: 100,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withOpacity(0.2)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              "$amount ml",
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddCustomButton(BuildContext context, Color color) {
+    return InkWell(
+      onTap: _addCustomContainer,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: 100,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: color.withOpacity(0.3),
+            style: BorderStyle.solid,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.add, color: color, size: 28),
+            const SizedBox(height: 8),
+            Text(
+              "Custom",
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            Text(
+              "Add New",
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: color.withOpacity(0.8)),
+            ),
+          ],
+        ),
       ),
     );
   }
