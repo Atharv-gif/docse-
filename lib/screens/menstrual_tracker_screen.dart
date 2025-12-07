@@ -1,10 +1,11 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../services/cycle_repository.dart';
 import '../services/menstrual_calculator.dart';
 import '../theme/colors.dart';
+import '../widgets/animated_gradient_background.dart';
 
 class MenstrualTrackerScreen extends StatefulWidget {
   const MenstrualTrackerScreen({super.key});
@@ -65,15 +66,9 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
 
   Map<DateTime, List<String>> _getEvents(DateTime startDate) {
     // Generate events for the visible month
-    // Events: Period, Ovulation, Fertile
-    // We need to look at:
-    // 1. Past recorded cycles (Period days)
-    // 2. Predictions based on last cycle (if we have one)
-
     final events = <DateTime, List<String>>{};
 
     // 1. Past Cycles
-    // Merge active cycle into a list of "all relevant cycles" for display
     final cyclesToProcess = [..._pastCycles];
     if (_activeCycle != null) {
       cyclesToProcess.insert(0, _activeCycle!);
@@ -81,7 +76,6 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
 
     for (var cycle in cyclesToProcess) {
       final start = DateTime.parse(cycle['start_date'] as String);
-      // Normalize to date only
       final startDay = DateTime(start.year, start.month, start.day);
 
       DateTime endDay;
@@ -89,12 +83,10 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
         final end = DateTime.parse(cycle['end_date'] as String);
         endDay = DateTime(end.year, end.month, end.day);
       } else {
-        // If active, assume today is the end for display purposes (or just mark up to today)
         final now = DateTime.now();
         endDay = DateTime(now.year, now.month, now.day);
       }
 
-      // Mark period days
       var d = startDay;
       while (!d.isAfter(endDay)) {
         events[d] = ['period'];
@@ -103,16 +95,11 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
     }
 
     // 2. Predictions (Future)
-    // Based on the LATEST cycle start
     if (cyclesToProcess.isNotEmpty) {
       final lastStartStr = cyclesToProcess.first['start_date'] as String;
       final lastStart = DateTime.parse(lastStartStr);
 
-      // Calculate next 3 months of predictions
       for (int i = 0; i < 3; i++) {
-        final predictedStart = lastStart.add(
-          Duration(days: _cycleLength * (i + 1)),
-        );
         // Predicted Period
         final pPeriod = MenstrualCycleCalculator.calculatePredictedPeriod(
           lastStart.add(Duration(days: _cycleLength * i)),
@@ -122,7 +109,6 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
 
         for (var date in pPeriod) {
           final d = DateTime(date.year, date.month, date.day);
-          // distinct from recorded period
           if (!events.containsKey(d)) {
             events[d] = ['predicted_period'];
           }
@@ -135,7 +121,6 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
         );
         final od = DateTime(ovulation.year, ovulation.month, ovulation.day);
         if (!events.containsKey(od)) {
-          // Don't overwrite if overlap? Actually ovulation usually distinct
           events[od] = ['ovulation'];
         }
 
@@ -148,9 +133,9 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
           if (!events.containsKey(fd)) {
             events[fd] = ['fertile'];
           } else if (events[fd]!.contains('period')) {
-            // rare overlap?
+            // rare overlap
           } else if (events[fd]!.contains('ovulation')) {
-            // keep ovulation as primary label
+            // keep ovulation
           }
         }
       }
@@ -166,58 +151,133 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    // Using defined colors
-    final primaryColor = isDark ? AppColors.cycle : AppColors.cycleLight;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDark
-          : AppColors.backgroundLight,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  leading: IconButton(
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  backgroundColor: isDark
-                      ? AppColors.backgroundDark
-                      : AppColors.backgroundLight,
-                  elevation: 0,
-                  expandedHeight: 0,
-                  floating: true,
-                  title: Text(
-                    "Cycle Tracker",
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontFamily: GoogleFonts.poppins().fontFamily,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
+          : Stack(
+              children: [
+                // Hero Image
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 350,
+                  child: Image.network(
+                    'https://images.unsplash.com/photo-1606293926075-69a00db75b52?q=80&w=3270&auto=format&fit=crop', // Soft Pink Flowers
+                    fit: BoxFit.cover,
                   ),
                 ),
 
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24.0,
-                      vertical: 0,
-                    ),
-                    child: Column(
-                      children: [
-                        _buildCycleStatusCard(context, isDark, primaryColor),
-                        const SizedBox(height: 24),
-                        _buildCalendar(context, isDark),
-                        const SizedBox(height: 32),
-                        _buildLegend(context, isDark),
-                        const SizedBox(height: 40),
-                        _buildActionButton(context, primaryColor),
-                        const SizedBox(height: 40),
-                      ],
+                Positioned.fill(
+                  child: CustomScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    slivers: [
+                      const SliverToBoxAdapter(child: SizedBox(height: 280)),
+                      SliverToBoxAdapter(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(32),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 10,
+                                offset: const Offset(0, -5),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(32),
+                            ),
+                            child: AnimatedGradientBackground(
+                              isDarkTheme: isDark,
+                              child: Padding(
+                                padding: const EdgeInsets.all(24.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Center(
+                                      child: Container(
+                                        width: 40,
+                                        height: 4,
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey.withOpacity(0.3),
+                                          borderRadius: BorderRadius.circular(
+                                            2,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+
+                                    // Header & Action Button
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "Cycle Tracker",
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headlineMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.bold,
+                                                fontFamily:
+                                                    GoogleFonts.poppins()
+                                                        .fontFamily,
+                                              ),
+                                        ),
+                                        _buildActionButton(context),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 32),
+
+                                    _buildGlassContainer(
+                                      context,
+                                      child: _buildCycleStatusContent(
+                                        context,
+                                        isDark,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 24),
+
+                                    _buildGlassContainer(
+                                      context,
+                                      child: Column(
+                                        children: [
+                                          _buildCalendar(context, isDark),
+                                          const SizedBox(height: 16),
+                                          const Divider(),
+                                          const SizedBox(height: 16),
+                                          _buildLegend(context, isDark),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 100),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Back Button
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 10,
+                  left: 16,
+                  child: CircleAvatar(
+                    backgroundColor: Colors.black26,
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ),
                 ),
@@ -226,15 +286,55 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
     );
   }
 
-  Widget _buildCycleStatusCard(BuildContext context, bool isDark, Color color) {
+  Widget _buildGlassContainer(BuildContext context, {required Widget child}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white.withOpacity(0.05)
+                : Colors.white.withOpacity(0.4),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withOpacity(0.2)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton(BuildContext context) {
+    final isBleeding = _activeCycle != null;
+    final color = isBleeding ? Colors.grey : AppColors.cyclePeriod;
+
+    return FilledButton.icon(
+      onPressed: _togglePeriod,
+      style: FilledButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      ),
+      icon: Icon(isBleeding ? Icons.stop : Icons.water_drop, size: 20),
+      label: Text(isBleeding ? "End" : "Log"),
+    );
+  }
+
+  Widget _buildCycleStatusContent(BuildContext context, bool isDark) {
     String statusTitle = "No Data";
-    String statusSubtitle = "Log your period to start tracking";
+    String statusSubtitle = "Log your period to start status";
+    IconData icon = Icons.calendar_today;
+    Color color = Colors.grey;
 
     if (_activeCycle != null) {
       final start = DateTime.parse(_activeCycle!['start_date']);
       final days = DateTime.now().difference(start).inDays + 1;
       statusTitle = "Period: Day $days";
-      statusSubtitle = "High chance of low energy";
+      statusSubtitle = "Flow intensity tracking coming soon";
+      icon = Icons.water_drop;
+      color = AppColors.cyclePeriod;
     } else if (_pastCycles.isNotEmpty) {
       final lastStart = DateTime.parse(_pastCycles.first['start_date']);
       final nextPeriod = MenstrualCycleCalculator.calculateNextPeriodStart(
@@ -242,87 +342,80 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
         _cycleLength,
       );
       final daysUntil = nextPeriod.difference(DateTime.now()).inDays;
-
-      // Calculate current cycle day
       final cycleDay = DateTime.now().difference(lastStart).inDays + 1;
 
-      if (cycleDay == _cycleLength - 14) {
-        // Roughly ovulation
-        statusTitle = "Ovulation Day";
-        statusSubtitle = "High chance of fertility";
+      if (cycleDay >= _cycleLength - 15 && cycleDay <= _cycleLength - 13) {
+        statusTitle = "Ovulation Window";
+        statusSubtitle = "High fertility chance";
+        icon = Icons.egg_alt;
+        color = AppColors.cycleOvulation;
       } else {
         if (daysUntil > 0) {
           statusTitle = "$daysUntil Days";
-          statusSubtitle = "until next period";
+          statusSubtitle = "Until next period";
+          icon = Icons.hourglass_empty;
+          color = isDark ? Colors.white70 : Colors.black87;
         } else if (daysUntil == 0) {
           statusTitle = "Period Expected";
           statusSubtitle = "Today";
+          icon = Icons.priority_high;
+          color = AppColors.cyclePeriod;
         } else {
           statusTitle = "${daysUntil.abs()} Days Late";
-          statusSubtitle = "Update your log if it started";
+          statusSubtitle = "Update if started";
+          icon = Icons.warning_amber;
+          color = Colors.orange;
         }
       }
     }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color.withOpacity(0.8), color],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.2),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: color, size: 32),
         ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                statusTitle,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                statusSubtitle,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: isDark ? Colors.white60 : Colors.black54,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Text(
-            statusTitle,
-            style: GoogleFonts.poppins(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            statusSubtitle,
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              color: Colors.white.withOpacity(0.9),
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn().scale();
+        ),
+      ],
+    );
   }
 
   Widget _buildCalendar(BuildContext context, bool isDark) {
-    // Simple custom calendar implementation
-    // We will show current month
     final monthStart = DateTime(_focusedDay.year, _focusedDay.month, 1);
     final daysInMonth = DateUtils.getDaysInMonth(
       _focusedDay.year,
       _focusedDay.month,
     );
-    final monthEnd = DateTime(_focusedDay.year, _focusedDay.month, daysInMonth);
 
-    final firstWeekday = monthStart.weekday; // 1 = Mon, 7 = Sun
+    final firstWeekday = monthStart.weekday;
 
-    // Events Map
     final events = _getEvents(monthStart);
 
     return Column(
       children: [
-        // Header (Month Navigation)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -347,7 +440,6 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
           ],
         ),
         const SizedBox(height: 16),
-        // Weekdays
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: ["M", "T", "W", "T", "F", "S", "S"]
@@ -355,7 +447,7 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                 (d) => Text(
                   d,
                   style: TextStyle(
-                    color: Colors.grey,
+                    color: isDark ? Colors.white54 : Colors.black54,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -364,7 +456,6 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
         ),
         const SizedBox(height: 8),
 
-        // Days Grid
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -381,7 +472,6 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
             final dayNum = index - (firstWeekday - 1) + 1;
             final date = DateTime(_focusedDay.year, _focusedDay.month, dayNum);
 
-            // Determine style based on event
             Color? bgColor;
             Color? borderColor;
             Color textColor = isDark ? Colors.white : Colors.black;
@@ -399,7 +489,7 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
               bgColor = AppColors.cycleOvulation;
               textColor = Colors.white;
             } else if (dayEvents.contains('fertile')) {
-              bgColor = AppColors.cycleFertile.withOpacity(0.5); // lighter
+              bgColor = AppColors.cycleFertile.withOpacity(0.5);
             }
 
             if (isToday) {
@@ -446,38 +536,13 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
     return Row(
       children: [
         Container(
-          width: 12,
-          height: 12,
+          width: 8,
+          height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 8),
         Text(label, style: const TextStyle(fontSize: 12)),
       ],
-    );
-  }
-
-  Widget _buildActionButton(BuildContext context, Color color) {
-    final isBleeding = _activeCycle != null;
-
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: FilledButton.icon(
-        onPressed: _togglePeriod,
-        style: FilledButton.styleFrom(
-          backgroundColor: isBleeding
-              ? Colors.grey[800]
-              : AppColors.cyclePeriod,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        icon: Icon(isBleeding ? Icons.stop_circle_outlined : Icons.water_drop),
-        label: Text(
-          isBleeding ? "End Period" : "Log Period Start",
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-      ),
     );
   }
 }
