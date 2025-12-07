@@ -11,6 +11,8 @@ import 'hydration_tracker_screen.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../services/database_helper.dart';
 import '../services/hydration_repository.dart';
+import '../services/cycle_repository.dart';
+import 'menstrual_tracker_screen.dart';
 
 class TrackersScreen extends StatefulWidget {
   const TrackersScreen({super.key});
@@ -22,6 +24,7 @@ class TrackersScreen extends StatefulWidget {
 class _TrackersScreenState extends State<TrackersScreen> {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
   final HydrationRepository _hydrationRepo = HydrationRepository();
+  final CycleRepository _cycleRepo = CycleRepository();
 
   List<Map<String, dynamic>> _weightHistory = [];
   double? _currentWeight;
@@ -29,6 +32,9 @@ class _TrackersScreenState extends State<TrackersScreen> {
 
   int _todayHydration = 0;
   int _hydrationGoal = 2000;
+
+  String _cycleStatusValue = "--";
+  String _cycleStatusUnit = "--";
 
   @override
   void initState() {
@@ -44,6 +50,29 @@ class _TrackersScreenState extends State<TrackersScreen> {
     final hydration = await _hydrationRepo.getIntake(today);
     final goal = await _hydrationRepo.getGoal();
 
+    // Load Cycle Data
+    String cycleVal = "--";
+    String cycleUnit = "--";
+
+    final activeCycle = await _cycleRepo.getCurrentCycle();
+    if (activeCycle != null) {
+      final start = DateTime.parse(activeCycle['start_date']);
+      final day = DateTime.now().difference(start).inDays + 1;
+      cycleVal = "$day";
+      cycleUnit = "Day of Period";
+    } else {
+      final lastCycle = await _cycleRepo.getLastCycle();
+      if (lastCycle != null) {
+        final start = DateTime.parse(lastCycle['start_date']);
+        final day = DateTime.now().difference(start).inDays + 1;
+        cycleVal = "$day";
+        cycleUnit = "Day of Cycle";
+      } else {
+        cycleVal = "Start";
+        cycleUnit = "Tracking";
+      }
+    }
+
     if (mounted) {
       setState(() {
         _weightHistory = weights;
@@ -51,8 +80,11 @@ class _TrackersScreenState extends State<TrackersScreen> {
           _currentWeight = weights.last['weight'] as double;
         }
         _targetWeight = target;
+        _targetWeight = target;
         _todayHydration = hydration;
         _hydrationGoal = goal;
+        _cycleStatusValue = cycleVal;
+        _cycleStatusUnit = cycleUnit;
       });
     }
   }
@@ -142,13 +174,21 @@ class _TrackersScreenState extends State<TrackersScreen> {
                   ),
                   TrackerCard(
                     title: "Cycle",
-                    value: "12",
-                    unit: "Day",
+                    value: _cycleStatusValue,
+                    unit: _cycleStatusUnit,
                     color: Theme.of(context).brightness == Brightness.dark
                         ? AppColors.cycle
                         : AppColors.cycleLight,
                     icon: Icons.calendar_month_rounded,
-                    onTap: () {},
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const MenstrualTrackerScreen(),
+                        ),
+                      );
+                      _loadData();
+                    },
                   ),
                   TrackerCard(
                     title: "Weight",

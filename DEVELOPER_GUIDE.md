@@ -197,7 +197,26 @@ A dedicated module for tracking daily water intake with 7-day history.
     -   **Wave Effect**: Uses a sine wave function driven by an `AnimationController` to simulate water movement.
     -   **Integration**: Displayed in the `TrackerCard` on the main dashboard when hydration data is available.
 
-### D. Home Screen
+### D. Menstrual Cycle Tracker Feature
+A feature-rich tracker for menstrual health with predictive capabilities and custom calendar visualization.
+
+1.  **Database (`DatabaseHelper`)**:
+    -   **Table**: `menstrual_cycles` (id, start_date, end_date [nullable]).
+    -   **Migration**: Version 3 includes a fix for nullable `end_date`.
+    -   **Settings**: Stores `cycle_length` and `bleeding_length` in the `preferences` table.
+    -   **Repositories**: `CycleRepository` abstracts database calls and combines them with calculation logic.
+
+2.  **Logic & Predictions (`MenstrualCycleCalculator`)**:
+    -   **Ovulation**: Predicted 14 days before the next expected period (Luteal phase constant).
+    -   **Fertile Window**: Calculated as the 6 days leading up to and including ovulation.
+    -   **Smart Averages**: Simply averages past cycle lengths if no manual setting is provided.
+
+3.  **Visualization (`MenstrualTrackerScreen`)**:
+    -   **Custom Calendar**: A built-from-scratch grid view that renders events (Period, Ovulation, Fertile) using specific color tokens (`AppColors.cyclePeriod`, `AppColors.cycleOvulation`).
+    -   **Interactive Logging**: Single-button toggle to start/end periods.
+    -   **Status Card**: Displays live status ("Day 5 of Period", "Ovulation Day", or "Period in X Days") using `CycleRepository` logic.
+
+### E. Home Screen
 -   **Slivers**: Uses `CustomScrollView` and `SliverToBoxAdapter` for complex scrolling layouts.
 -   **Animation**: Cards animate in using `flutter_animate` (fadeIn, slideX).
 

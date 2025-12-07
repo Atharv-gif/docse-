@@ -4,6 +4,7 @@ import 'dart:ui';
 import '../theme/text_styles.dart';
 import '../theme/colors.dart';
 import '../services/database_helper.dart';
+import '../services/cycle_repository.dart';
 
 class OptionsScreen extends StatefulWidget {
   final ValueNotifier<ThemeMode> themeNotifier;
@@ -19,6 +20,11 @@ class _OptionsScreenState extends State<OptionsScreen> {
   final _heightController = TextEditingController();
   final _feetController = TextEditingController();
   final _inchesController = TextEditingController();
+  final _cycleLengthController = TextEditingController();
+  final _bleedingLengthController = TextEditingController();
+
+  final _cycleRepo = CycleRepository();
+
   DateTime? _selectedDob;
   String _selectedSex = 'Male'; // Default
   bool _isCm = true;
@@ -35,6 +41,8 @@ class _OptionsScreenState extends State<OptionsScreen> {
     _heightController.dispose();
     _feetController.dispose();
     _inchesController.dispose();
+    _cycleLengthController.dispose();
+    _bleedingLengthController.dispose();
     super.dispose();
   }
 
@@ -54,6 +62,16 @@ class _OptionsScreenState extends State<OptionsScreen> {
           _updateControllersFromCm(height);
         }
       });
+
+      // Load Menstrual Settings
+      final cycleLen = await _cycleRepo.getCalculatedCycleLength();
+      final bleedLen = await _cycleRepo.getBleedingLength();
+      if (mounted) {
+        setState(() {
+          _cycleLengthController.text = cycleLen.toString();
+          _bleedingLengthController.text = bleedLen.toString();
+        });
+      }
     }
   }
 
@@ -194,7 +212,41 @@ class _OptionsScreenState extends State<OptionsScreen> {
                   const Divider(height: 24),
                   _buildSexSelector(context),
                   const Divider(height: 24),
+                  const Divider(height: 24),
                   _buildHeightInput(context),
+                  const Divider(height: 24),
+                  Text(
+                    "Menstrual Health",
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildTextField(
+                    label: "Cycle Length (Days)",
+                    controller: _cycleLengthController,
+                    onChanged: (val) async {
+                      if (val.isNotEmpty) {
+                        final days = int.tryParse(val);
+                        if (days != null) {
+                          await _cycleRepo.setCycleLength(days);
+                        }
+                      }
+                    },
+                    icon: Icons.loop_rounded,
+                  ),
+                  const Divider(height: 16),
+                  _buildTextField(
+                    label: "Typical Bleeding Length (Days)",
+                    controller: _bleedingLengthController,
+                    onChanged: (val) async {
+                      if (val.isNotEmpty) {
+                        final days = int.tryParse(val);
+                        if (days != null) {
+                          await _cycleRepo.setBleedingLength(days);
+                        }
+                      }
+                    },
+                    icon: Icons.bloodtype_rounded,
+                  ),
                 ],
               ),
             ),

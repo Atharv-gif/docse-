@@ -17,7 +17,12 @@ class DatabaseHelper {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
 
-    return await openDatabase(path, version: 1, onCreate: _createDB);
+    return await openDatabase(
+      path,
+      version: 3,
+      onCreate: _createDB,
+      onUpgrade: _onUpgrade,
+    );
   }
 
   Future<void> _createDB(Database db, int version) async {
@@ -37,6 +42,34 @@ CREATE TABLE weight_entries (
 CREATE TABLE preferences (
   key $textType PRIMARY KEY,
   value $textType
+)
+''');
+
+    await _createMenstrualTable(db);
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await _createMenstrualTable(db);
+    }
+    if (oldVersion < 3) {
+      // Recreate table to fix NOT NULL constraint on end_date
+      // Since feature was broken, we can drop and recreate without data loss concern for this specific table
+      await db.execute('DROP TABLE IF EXISTS menstrual_cycles');
+      await _createMenstrualTable(db);
+    }
+  }
+
+  Future<void> _createMenstrualTable(Database db) async {
+    const idType = 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    const textType = 'TEXT NOT NULL';
+    const textTypeNullable = 'TEXT';
+
+    await db.execute('''
+CREATE TABLE menstrual_cycles (
+  id $idType,
+  start_date $textType,
+  end_date $textTypeNullable
 )
 ''');
   }
@@ -159,6 +192,87 @@ CREATE TABLE preferences (
     );
     if (result.isNotEmpty) {
       return double.tryParse(result.first['value'] as String);
+    }
+    return null;
+  }
+
+  // Menstrual Cycle Operations
+  Future<int> addCycle(DateTime start, DateTime? end) async {
+    final db = await instance.database;
+    return await db.insert('menstrual_cycles', {
+      'start_date': start.toIso8601String(),
+      'end_date': end?.toIso8601String(), // Can be null
+    });
+  }
+
+  Future<void> updateCycleEnd(int id, DateTime end) async {
+    final db = await instance.database;
+    await db.update(
+      'menstrual_cycles',
+      {'end_date': end.toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getCycles() async {
+    final db = await instance.database;
+    // Order by start_date DESC to get latest first
+    return await db.query('menstrual_cycles', orderBy: 'start_date DESC');
+  }
+
+  Future<Map<String, dynamic>?> getLastCycle() async {
+    final db = await instance.database;
+    final result = await db.query(
+      'menstrual_cycles',
+      orderBy: 'start_date DESC',
+      limit: 1,
+    );
+    if (result.isNotEmpty) {
+      return result.first;
+    }
+    return null;
+  }
+
+  // Menstrual Settings Operations
+  Future<void> setCycleLength(int days) async {
+    final db = await instance.database;
+    await db.insert('preferences', {
+      'key': 'cycle_length',
+      'value': days.toString(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<int?> getCycleLength() async {
+    final db = await instance.database;
+    final result = await db.query(
+      'preferences',
+      where: 'key = ?',
+      whereArgs: ['cycle_length'],
+    );
+    if (result.isNotEmpty) {
+      return int.tryParse(result.first['value'] as String);
+    }
+    return null;
+  }
+
+  Future<void> setBleedingLength(int days) async {
+    final db = await instance.database;
+    await db.insert('preferences', {
+      'key': 'bleeding_length',
+      'value': days.toString(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<int?> getBleedingLength() async {
+    final db = await instance.database;
+    final result = await db.query(
+      'preferences',
+      where: 'key = ?',
+      whereArgs: ['bleeding_length'],
+    );
+    if (result.isNotEmpty) {
+      return int.tryParse(result.first['value'] as String);
     }
     return null;
   }

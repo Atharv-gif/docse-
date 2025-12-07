@@ -43,6 +43,9 @@ class AppColors {
   static const Color hydrationLight = Color(0xFF1E88E5); // Deep Blue
   static const Color medicationLight = Color(0xFF7E57C2); // Deep Purple
   static const Color cycleLight = Color(0xFFE91E63); // Deep Pink
+  static const Color cyclePeriod = Color(0xFFFF5252); // Red for period
+  static const Color cycleOvulation = Color(0xFF448AFF); // Blue for ovulation
+  static const Color cycleFertile = Color(0xFF82B1FF); // Light blue for fertile
   static const Color caloriesLight = Color(0xFFFF6F00); // Deep Orange
 
   // Text
