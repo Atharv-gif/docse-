@@ -166,6 +166,18 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                   child: Image.network(
                     'https://images.unsplash.com/photo-1606293926075-69a00db75b52?q=80&w=3270&auto=format&fit=crop', // Soft Pink Flowers
                     fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: AppColors.cycle.withOpacity(0.3),
+                        child: const Center(
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            color: Colors.white54,
+                            size: 48,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
 
