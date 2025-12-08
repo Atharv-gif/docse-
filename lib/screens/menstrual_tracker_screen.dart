@@ -318,7 +318,7 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       ),
       icon: Icon(isBleeding ? Icons.stop : Icons.water_drop, size: 20),
-      label: Text(isBleeding ? "End" : "Log"),
+      label: Text(isBleeding ? "Period ended" : "Period started"),
     );
   }
 
