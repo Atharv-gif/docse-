@@ -164,7 +164,7 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                   right: 0,
                   height: 350,
                   child: Image.network(
-                    'https://images.unsplash.com/photo-1606293926075-69a00db75b52?q=80&w=3270&auto=format&fit=crop', // Soft Pink Flowers
+                    'https://images.unsplash.com/vector-1755289088417-5ff897adf5a8?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', // Abstract Red Gradient
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
