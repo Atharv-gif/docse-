@@ -344,17 +344,58 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
 
   Widget _buildActionButton(BuildContext context) {
     final isBleeding = _activeCycle != null;
-    final color = isBleeding ? Colors.grey : AppColors.cyclePeriod;
 
-    return FilledButton.icon(
-      onPressed: _togglePeriod,
-      style: FilledButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+    // State 1 (Not Bleeding): Ready to Start. Value=False. BG=Blue, Icon=White.
+    // State 2 (Bleeding): Ready to End. Value=True. BG=Red, Icon=White.
+
+    // User request: "remain white on a blue background when not bleeding" -> Icon White, BG Blue.
+    // "turn red when bleeding" -> BG Red.
+
+    final bgColor = isBleeding
+        ? AppColors.cyclePeriod
+        : AppColors.cycleOvulation;
+    final iconColor = Colors.white;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () async {
+          // Determine message before toggling (based on current state)
+          final msg = isBleeding ? "Period ended" : "Period started";
+
+          await _togglePeriod();
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(msg),
+                duration: const Duration(seconds: 2),
+                backgroundColor: AppColors.cyclePeriod,
+              ),
+            );
+          }
+        },
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            color: bgColor,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: bgColor.withOpacity(0.4),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+            // Remove border, use solid colors as requested
+          ),
+          child: Center(
+            child: Icon(Icons.water_drop_rounded, color: iconColor, size: 28),
+          ),
+        ),
       ),
-      icon: Icon(isBleeding ? Icons.stop : Icons.water_drop, size: 20),
-      label: Text(isBleeding ? "Period ended" : "Period started"),
     );
   }
 
