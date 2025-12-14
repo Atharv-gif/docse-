@@ -125,9 +125,21 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
         }
 
         // Predicted Fertile
-        final fertile = MenstrualCycleCalculator.calculateFertileWindow(
-          ovulation,
+        // Try irregular method first (requires 3+ cycles in last 6 months)
+        final predictedCycleStart = lastStart.add(
+          Duration(days: _cycleLength * i),
         );
+        List<DateTime> fertile =
+            MenstrualCycleCalculator.calculateFertileWindowIrregular(
+              predictedCycleStart,
+              _pastCycles,
+            );
+
+        // Fallback to standard if irregular method returns empty (not enough data)
+        if (fertile.isEmpty) {
+          fertile = MenstrualCycleCalculator.calculateFertileWindow(ovulation);
+        }
+
         for (var date in fertile) {
           final fd = DateTime(date.year, date.month, date.day);
           if (!events.containsKey(fd)) {

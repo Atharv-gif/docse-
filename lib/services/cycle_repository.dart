@@ -43,6 +43,10 @@ class CycleRepository {
     return MenstrualCycleCalculator.defaultObservedCycleLength;
   }
 
+  Future<int?> getCycleLength() async {
+    return await _dbHelper.getCycleLength();
+  }
+
   Future<int> getBleedingLength() async {
     final setting = await _dbHelper.getBleedingLength();
     if (setting != null) return setting;

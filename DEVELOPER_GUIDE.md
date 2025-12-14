@@ -204,12 +204,14 @@ A feature-rich tracker for menstrual health with predictive capabilities and cus
     -   **Table**: `menstrual_cycles` (id, start_date, end_date [nullable]).
     -   **Migration**: Version 3 includes a fix for nullable `end_date`.
     -   **Settings**: Stores `cycle_length` and `bleeding_length` in the `preferences` table.
-    -   **Repositories**: `CycleRepository` abstracts database calls and combines them with calculation logic.
+    -   **Repositories**: `CycleRepository` abstracts database calls and logic. It supports both manual user-defined cycle lengths and calculated averages.
 
 2.  **Logic & Predictions (`MenstrualCycleCalculator`)**:
     -   **Ovulation**: Predicted 14 days before the next expected period (Luteal phase constant).
-    -   **Fertile Window**: Calculated as the 6 days leading up to and including ovulation.
-    -   **Smart Averages**: Simply averages past cycle lengths if no manual setting is provided.
+    -   **Fertile Window**:
+        -   **Standard**: 6 days leading up to ovulation.
+        -   **Irregular Cycles**: Uses historical data from the last 6 months (requires at least 3 cycles). Logic: `Start = Shortest Cycle - 18`, `End = Longest Cycle - 11`.
+    -   **Smart Averages**: Calculates average cycle length using the last 3-6 cycles for better accuracy. Defaults to manual setting if provided by the user.
 
 3.  **Visualization (`MenstrualTrackerScreen`)**:
     -   **Custom Calendar**: A built-from-scratch grid view that renders events (Period, Ovulation, Fertile) using specific color tokens (`AppColors.cyclePeriod`, `AppColors.cycleOvulation`).

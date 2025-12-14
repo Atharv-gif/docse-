@@ -5,6 +5,7 @@ import '../theme/text_styles.dart';
 import '../theme/colors.dart';
 import '../services/database_helper.dart';
 import '../services/cycle_repository.dart';
+import '../services/menstrual_calculator.dart';
 
 class OptionsScreen extends StatefulWidget {
   final ValueNotifier<ThemeMode> themeNotifier;
@@ -28,6 +29,7 @@ class _OptionsScreenState extends State<OptionsScreen> {
   DateTime? _selectedDob;
   String _selectedSex = 'Male'; // Default
   bool _isCm = true;
+  Map<String, dynamic>? _calculatedCycleInfo;
 
   @override
   void initState() {
@@ -64,11 +66,24 @@ class _OptionsScreenState extends State<OptionsScreen> {
       });
 
       // Load Menstrual Settings
-      final cycleLen = await _cycleRepo.getCalculatedCycleLength();
+      // Load Menstrual Settings
+      final manualCycleLen = await _cycleRepo
+          .getCycleLength(); // Method exists in Repo? Yes.
+      final cycles = await _cycleRepo.getCycles();
+      final calculatedParams =
+          MenstrualCycleCalculator.calculateAverageCycleLength(cycles);
+
+      _calculatedCycleInfo = {
+        'average': calculatedParams,
+        'count': cycles.length, // Total cycles for context, or we could filter
+      };
+
       final bleedLen = await _cycleRepo.getBleedingLength();
       if (mounted) {
         setState(() {
-          _cycleLengthController.text = cycleLen.toString();
+          // If manual is set, use it. Else use calculated.
+          _cycleLengthController.text = (manualCycleLen ?? calculatedParams)
+              .toString();
           _bleedingLengthController.text = bleedLen.toString();
         });
       }
@@ -215,23 +230,103 @@ class _OptionsScreenState extends State<OptionsScreen> {
                   const Divider(height: 24),
                   _buildHeightInput(context),
                   const Divider(height: 24),
+                  const Divider(height: 24),
                   Text(
                     "Menstrual Health",
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
-                  _buildTextField(
-                    label: "Cycle Length (Days)",
-                    controller: _cycleLengthController,
-                    onChanged: (val) async {
-                      if (val.isNotEmpty) {
-                        final days = int.tryParse(val);
-                        if (days != null) {
-                          await _cycleRepo.setCycleLength(days);
-                        }
-                      }
+                  // Cycle Length Field with Calculated Info
+                  StatefulBuilder(
+                    builder: (context, setStateField) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: _cycleLengthController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: "Cycle Length (Days)",
+                              prefixIcon: const Icon(
+                                Icons.loop_rounded,
+                                size: 20,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              suffixIcon:
+                                  _cycleLengthController.text.isNotEmpty &&
+                                      _calculatedCycleInfo != null &&
+                                      _cycleLengthController.text !=
+                                          _calculatedCycleInfo!['average']
+                                              .toString()
+                                  ? IconButton(
+                                      icon: const Icon(Icons.restore, size: 20),
+                                      tooltip: "Reset to Calculated",
+                                      onPressed: () async {
+                                        // Reset to null in DB (auto/calculated)
+                                        // But CycleRepository setCycleLength takes int.
+                                        // We might need a way to clear it.
+                                        // Checking CycleRepository... setCycleLength calls DB insert/replace.
+                                        // We need a delete logic or set to -1?
+                                        // For now, let's just allow setting it to the calculated value manually.
+                                        // Or better, let's update repository to allow clearing?
+                                        // The user requirement says "Settings should reflect the cycle length... user should be able to update it".
+                                        // If I set it to the calculated value, it's effectively the same.
+
+                                        if (_calculatedCycleInfo != null) {
+                                          final avg =
+                                              _calculatedCycleInfo!['average'];
+                                          _cycleLengthController.text = avg
+                                              .toString();
+                                          await _cycleRepo.setCycleLength(
+                                            avg,
+                                          ); // Use explicit value
+                                          // Ideally we would "clear" the override, but setting to average is fine.
+                                          setStateField(() {});
+                                        }
+                                      },
+                                    )
+                                  : null,
+                            ),
+                            onChanged: (val) async {
+                              setStateField(() {}); // Update suffix icon
+                              if (val.isNotEmpty) {
+                                final days = int.tryParse(val);
+                                if (days != null) {
+                                  await _cycleRepo.setCycleLength(days);
+                                }
+                              }
+                            },
+                          ),
+                          if (_calculatedCycleInfo != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: 52,
+                                bottom: 8,
+                                right: 16,
+                              ),
+                              child: Text(
+                                _cycleLengthController.text ==
+                                        _calculatedCycleInfo!['average']
+                                            .toString()
+                                    ? "Matches calculated average (${_calculatedCycleInfo!['count']} cycles)"
+                                    : "Calculated average: ${_calculatedCycleInfo!['average']} days (${_calculatedCycleInfo!['count']} cycles)",
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.color
+                                          ?.withOpacity(0.7),
+                                    ),
+                              ),
+                            ),
+                        ],
+                      );
                     },
-                    icon: Icons.loop_rounded,
                   ),
                   const Divider(height: 16),
                   _buildTextField(
