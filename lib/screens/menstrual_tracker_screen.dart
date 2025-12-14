@@ -269,6 +269,18 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
 
                                     const SizedBox(height: 24),
 
+                                    // Phase Info Card
+                                    if (_activeCycle != null ||
+                                        _pastCycles.isNotEmpty) ...[
+                                      _buildGlassContainer(
+                                        context,
+                                        child: _buildPhaseInfo(context, isDark),
+                                      ),
+                                      const SizedBox(height: 24),
+                                    ],
+
+                                    const SizedBox(height: 24),
+
                                     _buildGlassContainer(
                                       context,
                                       child: Column(
@@ -343,6 +355,79 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
       ),
       icon: Icon(isBleeding ? Icons.stop : Icons.water_drop, size: 20),
       label: Text(isBleeding ? "Period ended" : "Period started"),
+    );
+  }
+
+  Widget _buildPhaseInfo(BuildContext context, bool isDark) {
+    int dayInCycle = 1;
+    if (_activeCycle != null) {
+      final start = DateTime.parse(_activeCycle!['start_date']);
+      dayInCycle = DateTime.now().difference(start).inDays + 1;
+    } else if (_pastCycles.isNotEmpty) {
+      final start = DateTime.parse(_pastCycles.first['start_date']);
+      dayInCycle = DateTime.now().difference(start).inDays + 1;
+    }
+
+    final phase = MenstrualCycleCalculator.getPhase(
+      dayInCycle,
+      _cycleLength,
+      _bleedingLength,
+    );
+
+    if (phase == MenstrualPhase.unknown) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.health_and_safety_rounded,
+              color: Color(phase.colorHex),
+              size: 24,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              phase.name,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Color(phase.colorHex),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(phase.description, style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Color(phase.colorHex).withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Color(phase.colorHex).withOpacity(0.3)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.lightbulb_outline_rounded,
+                size: 20,
+                color: Color(phase.colorHex),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  phase.recommendation,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: isDark ? Colors.grey[300] : Colors.grey[800],
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

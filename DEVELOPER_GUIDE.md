@@ -211,6 +211,11 @@ A feature-rich tracker for menstrual health with predictive capabilities and cus
     -   **Fertile Window**:
         -   **Standard**: 6 days leading up to ovulation.
         -   **Irregular Cycles**: Uses historical data from the last 6 months (requires at least 3 cycles). Logic: `Start = Shortest Cycle - 18`, `End = Longest Cycle - 11`.
+    -   **Phases**:
+        -   **Menstrual**: Bleeding phase (Days 1 to End of Flow).
+        -   **Follicular**: Before ovulation (Days 1-13).
+        -   **Ovulation**: Peak fertility (Day 14 approx).
+        -   **Luteal**: After ovulation (Day 15-28).
     -   **Smart Averages**: Calculates average cycle length using the last 3-6 cycles for better accuracy. Defaults to manual setting if provided by the user.
 
 3.  **Visualization (`MenstrualTrackerScreen`)**:

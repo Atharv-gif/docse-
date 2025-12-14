@@ -163,4 +163,100 @@ class MenstrualCycleCalculator {
     int totalDays = recentLengths.fold(0, (sum, val) => sum + val);
     return (totalDays / recentLengths.length).round();
   }
+
+  /// Determines the current Menstrual Phase based on the day in the cycle.
+  static MenstrualPhase getPhase(
+    int dayInCycle,
+    int cycleLength,
+    int bleedingLength,
+  ) {
+    // If dayInCycle is 0 or negative (shouldn't happen with proper input but for safety)
+    if (dayInCycle < 1) return MenstrualPhase.unknown;
+
+    // Late / Delayed
+    if (dayInCycle > cycleLength) {
+      return MenstrualPhase(
+        name: "Late Phase",
+        description: "Your period is late based on your typical cycle length.",
+        recommendation:
+            "If no period arrives, consider testing for pregnancy or consulting a doctor if persistent.",
+        colorHex: 0xFFFF9800, // Orange
+      );
+    }
+
+    // 1. Menstrual Phase (Bleeding days)
+    if (dayInCycle <= bleedingLength) {
+      return MenstrualPhase(
+        name: "Menstrual Phase",
+        description: "Uterine lining sheds. Energy levels may be low.",
+        recommendation:
+            "Rest, stay hydrated, and manage mild cramps. Monitor flow intensity.",
+        colorHex: 0xFFEF5350, // Red
+      );
+    }
+
+    // 2. Ovulation Phase (Around Day 14)
+    // "Around day 14, lasting 12-24 hours".
+    // Let's assume standard 28 day cycle logic applies roughly for phases,
+    // or we scale. But typically Ovulation is fixed 14 days before end.
+    // If Cycle=28, Ovulation=14.
+    // If Cycle=30, Ovulation=16.
+    // Let's use the standard "14 days before next period" logic for identifying the day.
+    int ovulationDay = cycleLength - lutealPhaseLength;
+    if (dayInCycle == ovulationDay) {
+      return MenstrualPhase(
+        name: "Ovulation Phase",
+        description: "Peak fertility. Mature egg is released.",
+        recommendation:
+            "High chance of conception. Consult doctor if pain is severe. Use protection if not planning pregnancy.",
+        colorHex: 0xFF9C27B0, // Purple
+      );
+    }
+
+    // 3. Follicular Phase (Days 1-13 approx, but effectively after bleeding until ovulation)
+    if (dayInCycle < ovulationDay) {
+      return MenstrualPhase(
+        name: "Follicular Phase",
+        description: "Follicles mature. Estrogen thickens uterine lining.",
+        recommendation:
+            "Estrogen rising brings more energy. Good time for exercise and productivity.",
+        colorHex: 0xFF42A5F5, // Blue
+      );
+    }
+
+    // 4. Luteal Phase (Day 15-28 approx, after ovulation)
+    if (dayInCycle > ovulationDay) {
+      return MenstrualPhase(
+        name: "Luteal Phase",
+        description:
+            "Progesterone rises. Uterus prepares for potential implantation.",
+        recommendation:
+            "PMS symptoms (mood swings) possible. Eat calcium-rich foods, rest, and manage stress.",
+        colorHex: 0xFF8D6E63, // Brown/Warm
+      );
+    }
+
+    return MenstrualPhase.unknown;
+  }
+}
+
+class MenstrualPhase {
+  final String name;
+  final String description;
+  final String recommendation;
+  final int colorHex;
+
+  const MenstrualPhase({
+    required this.name,
+    required this.description,
+    required this.recommendation,
+    required this.colorHex,
+  });
+
+  static const unknown = MenstrualPhase(
+    name: "Unknown Phase",
+    description: "Cycle data needed",
+    recommendation: "Log your period to track phases.",
+    colorHex: 0xFF9E9E9E,
+  );
 }
