@@ -216,7 +216,10 @@ A feature-rich tracker for menstrual health with predictive capabilities and cus
         -   **Follicular**: Before ovulation (Days 1-13).
         -   **Ovulation**: Peak fertility (Day 14 approx).
         -   **Luteal**: After ovulation (Day 15-28).
-    -   **Smart Averages**: Calculates average cycle length using the last 3-6 cycles for better accuracy. Defaults to manual setting if provided by the user.
+    -   **Smart Averages**: 
+        -   Calculates average cycle length using the last 3-6 cycles.
+        -   Calculates average bleeding length using the last 3 bleeding cycles.
+        -   Defaults to manual setting if provided by the user.
 
 3.  **Visualization (`MenstrualTrackerScreen`)**:
     -   **Custom Calendar**: A built-from-scratch grid view that renders events (Period, Ovulation, Fertile) using specific color tokens (`AppColors.cyclePeriod`, `AppColors.cycleOvulation`).

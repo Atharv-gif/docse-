@@ -30,6 +30,7 @@ class _OptionsScreenState extends State<OptionsScreen> {
   String _selectedSex = 'Male'; // Default
   bool _isCm = true;
   Map<String, dynamic>? _calculatedCycleInfo;
+  Map<String, dynamic>? _calculatedBleedingInfo;
 
   @override
   void initState() {
@@ -76,6 +77,15 @@ class _OptionsScreenState extends State<OptionsScreen> {
       _calculatedCycleInfo = {
         'average': calculatedParams,
         'count': cycles.length, // Total cycles for context, or we could filter
+      };
+
+      final calculatedBleedingParams =
+          MenstrualCycleCalculator.calculateAverageBleedingLength(cycles);
+      _calculatedBleedingInfo = {
+        'average': calculatedBleedingParams,
+        'count': cycles
+            .where((c) => c['end_date'] != null)
+            .length, // Count cycles with end date
       };
 
       final bleedLen = await _cycleRepo.getBleedingLength();
@@ -329,18 +339,85 @@ class _OptionsScreenState extends State<OptionsScreen> {
                     },
                   ),
                   const Divider(height: 16),
-                  _buildTextField(
-                    label: "Typical Bleeding Length (Days)",
-                    controller: _bleedingLengthController,
-                    onChanged: (val) async {
-                      if (val.isNotEmpty) {
-                        final days = int.tryParse(val);
-                        if (days != null) {
-                          await _cycleRepo.setBleedingLength(days);
-                        }
-                      }
+                  StatefulBuilder(
+                    builder: (context, setStateField) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: _bleedingLengthController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: "Typical Bleeding Length (Days)",
+                              prefixIcon: const Icon(
+                                Icons.bloodtype_rounded,
+                                size: 20,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              suffixIcon:
+                                  _bleedingLengthController.text.isNotEmpty &&
+                                      _calculatedBleedingInfo != null &&
+                                      _bleedingLengthController.text !=
+                                          _calculatedBleedingInfo!['average']
+                                              .toString()
+                                  ? IconButton(
+                                      icon: const Icon(Icons.restore, size: 20),
+                                      tooltip: "Reset to Calculated",
+                                      onPressed: () async {
+                                        if (_calculatedBleedingInfo != null) {
+                                          final avg =
+                                              _calculatedBleedingInfo!['average'];
+                                          _bleedingLengthController.text = avg
+                                              .toString();
+                                          await _cycleRepo.setBleedingLength(
+                                            avg,
+                                          );
+                                          setStateField(() {});
+                                        }
+                                      },
+                                    )
+                                  : null,
+                            ),
+                            onChanged: (val) async {
+                              setStateField(() {});
+                              if (val.isNotEmpty) {
+                                final days = int.tryParse(val);
+                                if (days != null) {
+                                  await _cycleRepo.setBleedingLength(days);
+                                }
+                              }
+                            },
+                          ),
+                          if (_calculatedBleedingInfo != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: 52,
+                                bottom: 8,
+                                right: 16,
+                              ),
+                              child: Text(
+                                _bleedingLengthController.text ==
+                                        _calculatedBleedingInfo!['average']
+                                            .toString()
+                                    ? "Matches calculated average (${_calculatedBleedingInfo!['count']} bleeding cycles)"
+                                    : "Calculated average: ${_calculatedBleedingInfo!['average']} days (${_calculatedBleedingInfo!['count']} bleeding cycles)",
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.color
+                                          ?.withOpacity(0.7),
+                                    ),
+                              ),
+                            ),
+                        ],
+                      );
                     },
-                    icon: Icons.bloodtype_rounded,
                   ),
                 ],
               ),

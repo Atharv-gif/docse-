@@ -164,6 +164,44 @@ class MenstrualCycleCalculator {
     return (totalDays / recentLengths.length).round();
   }
 
+  /// Calculates the average bleeding length from the last 3 bleeding cycles.
+  static int calculateAverageBleedingLength(List<Map<String, dynamic>> cycles) {
+    if (cycles.length < 2) {
+      return defaultPeriodLength;
+    }
+
+    // Sort by date
+    final sortedCycles = List<Map<String, dynamic>>.from(cycles);
+    sortedCycles.sort((a, b) {
+      final dateA = DateTime.parse(a['start_date']);
+      final dateB = DateTime.parse(b['start_date']);
+      return dateA.compareTo(dateB);
+    });
+
+    List<int> lengths = [];
+
+    for (var cycle in sortedCycles) {
+      if (cycle['end_date'] != null) {
+        final start = DateTime.parse(cycle['start_date']);
+        final end = DateTime.parse(cycle['end_date']);
+        final length = end.difference(start).inDays + 1; // Inclusive
+        if (length > 0) {
+          lengths.add(length);
+        }
+      }
+    }
+
+    if (lengths.isEmpty) return defaultPeriodLength;
+
+    // Take up to last 3 cycles (requirements say "average of last 3 bleeding cycles")
+    final recentLengths = lengths.length > 3
+        ? lengths.sublist(lengths.length - 3)
+        : lengths;
+
+    int totalDays = recentLengths.fold(0, (sum, val) => sum + val);
+    return (totalDays / recentLengths.length).round();
+  }
+
   /// Determines the current Menstrual Phase based on the day in the cycle.
   static MenstrualPhase getPhase(
     int dayInCycle,

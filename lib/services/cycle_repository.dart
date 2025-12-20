@@ -54,6 +54,13 @@ class CycleRepository {
   Future<int> getBleedingLength() async {
     final setting = await _dbHelper.getBleedingLength();
     if (setting != null) return setting;
+
+    // Calculate average from history
+    final cycles = await _dbHelper.getCycles();
+    if (cycles.isNotEmpty) {
+      return MenstrualCycleCalculator.calculateAverageBleedingLength(cycles);
+    }
+
     return MenstrualCycleCalculator.defaultPeriodLength;
   }
 
