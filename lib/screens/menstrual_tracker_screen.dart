@@ -803,13 +803,81 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
     );
   }
 
+  Future<void> _showEditBleedingDialog() async {
+    final controller = TextEditingController(text: _bleedingLength.toString());
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Edit Bleeding Days"),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: "Days",
+            hintText: "Enter average period length",
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final val = int.tryParse(controller.text);
+              if (val != null && val > 0 && val < 15) {
+                await _repository.setBleedingLength(val);
+                if (mounted) {
+                  Navigator.pop(context);
+                  _loadData();
+                }
+              }
+            },
+            child: const Text("Save"),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildLegend(BuildContext context, bool isDark) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    return Column(
       children: [
-        _legendItem(AppColors.cyclePeriod, "Period"),
-        _legendItem(AppColors.cycleFertile, "Fertile"),
-        _legendItem(AppColors.cycleOvulation, "Ovulation"),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _legendItem(AppColors.cyclePeriod, "Period"),
+            _legendItem(AppColors.cycleFertile, "Fertile"),
+            _legendItem(AppColors.cycleOvulation, "Ovulation"),
+          ],
+        ),
+        const SizedBox(height: 12),
+        InkWell(
+          onTap: _showEditBleedingDialog,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.edit_calendar_rounded,
+                  size: 16,
+                  color: AppColors.cyclePeriod,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  "Edit bleeding days",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.cyclePeriod,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
