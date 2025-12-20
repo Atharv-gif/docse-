@@ -24,10 +24,12 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
   int _bleedingLength = MenstrualCycleCalculator.defaultPeriodLength;
 
   DateTime _focusedDay = DateTime.now();
+  late DateTime _selectedDate;
 
   @override
   void initState() {
     super.initState();
+    _selectedDate = DateTime.now();
     _loadData();
   }
 
@@ -53,14 +55,57 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
     }
   }
 
-  Future<void> _togglePeriod() async {
-    if (_activeCycle == null) {
-      // Start Period
-      await _repository.addCycle(DateTime.now(), null);
-    } else {
-      // End Period
-      await _repository.endCycle(_activeCycle!['id'] as int, DateTime.now());
+  Future<void> _togglePeriod(DateTime date) async {
+    // 1. Check if date falls within the active cycle
+    if (_activeCycle != null) {
+      final start = DateTime.parse(_activeCycle!['start_date']);
+      // If date is on or after start, we might be ending/updating this cycle
+      if (!date.isBefore(DateUtils.dateOnly(start))) {
+        await _repository.endCycle(_activeCycle!['id'] as int, date);
+        await _loadData();
+        return;
+      }
     }
+
+    // 2. Check if date falls within a past cycle (to update its end date)
+    // We iterate to find if 'date' is within [start, end] of a past cycle
+    // OR if we want to validly start a new cycle here.
+
+    // Simple logic:
+    // If we are "in" a period (based on existing data), "End Period" means update end date to 'date'.
+    // If we are NOT in a period, "Start Period" means create new cycle at 'date'.
+
+    Map<String, dynamic>? targetCycle;
+
+    // Check active
+    if (_activeCycle != null) {
+      final start = DateTime.parse(_activeCycle!['start_date']);
+      if (!date.isBefore(DateUtils.dateOnly(start))) {
+        targetCycle = _activeCycle;
+      }
+    }
+
+    // Check past
+    if (targetCycle == null) {
+      for (var c in _pastCycles) {
+        final start = DateTime.parse(c['start_date']);
+        final end = DateTime.parse(c['end_date']);
+        if (!date.isBefore(DateUtils.dateOnly(start)) &&
+            !date.isAfter(DateUtils.dateOnly(end))) {
+          targetCycle = c;
+          break;
+        }
+      }
+    }
+
+    if (targetCycle != null) {
+      // Update end date to this date
+      await _repository.endCycle(targetCycle['id'] as int, date);
+    } else {
+      // Start new period
+      await _repository.addCycle(date, null);
+    }
+
     await _loadData();
   }
 
@@ -264,6 +309,7 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                                       child: _buildCycleStatusContent(
                                         context,
                                         isDark,
+                                        _selectedDate,
                                       ),
                                     ),
                                     const SizedBox(height: 24),
@@ -289,7 +335,11 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                                         _pastCycles.isNotEmpty)
                                       _buildGlassContainer(
                                         context,
-                                        child: _buildPhaseInfo(context, isDark),
+                                        child: _buildPhaseInfo(
+                                          context,
+                                          isDark,
+                                          _selectedDate,
+                                        ),
                                       ),
                                     const SizedBox(height: 100),
                                   ],
@@ -341,15 +391,37 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
   }
 
   Widget _buildActionButton(BuildContext context) {
-    final isBleeding = _activeCycle != null;
+    // Determine state based on _selectedDate
+    bool isBleedingDate = false;
+
+    // Check active
+    if (_activeCycle != null) {
+      final start = DateTime.parse(_activeCycle!['start_date']);
+      // If selected date is active cycle start or after (and before now/future?)
+      // Since it's active, it technically goes until "now" or infinity.
+      // We assume if you click after start, it's bleeding.
+      if (!_selectedDate.isBefore(DateUtils.dateOnly(start))) {
+        isBleedingDate = true;
+      }
+    }
+
+    // Check past if not found yet
+    if (!isBleedingDate) {
+      for (var c in _pastCycles) {
+        final start = DateTime.parse(c['start_date']);
+        final end = DateTime.parse(c['end_date']);
+        if (!_selectedDate.isBefore(DateUtils.dateOnly(start)) &&
+            !_selectedDate.isAfter(DateUtils.dateOnly(end))) {
+          isBleedingDate = true;
+          break;
+        }
+      }
+    }
 
     // State 1 (Not Bleeding): Ready to Start. Value=False. BG=Blue, Icon=White.
     // State 2 (Bleeding): Ready to End. Value=True. BG=Red, Icon=White.
 
-    // User request: "remain white on a blue background when not bleeding" -> Icon White, BG Blue.
-    // "turn red when bleeding" -> BG Red.
-
-    final bgColor = isBleeding
+    final bgColor = isBleedingDate
         ? AppColors.cyclePeriod
         : AppColors.cycleOvulation;
     final iconColor = Colors.white;
@@ -359,9 +431,11 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
       child: InkWell(
         onTap: () async {
           // Determine message before toggling (based on current state)
-          final msg = isBleeding ? "Period ended" : "Period started";
+          final msg = isBleedingDate
+              ? "Period ended on ${DateFormat('MMM d').format(_selectedDate)}"
+              : "Period started on ${DateFormat('MMM d').format(_selectedDate)}";
 
-          await _togglePeriod();
+          await _togglePeriod(_selectedDate);
 
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -393,7 +467,7 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
               Icon(Icons.water_drop_rounded, color: iconColor, size: 20),
               const SizedBox(width: 8),
               Text(
-                isBleeding ? "End Period" : "Log Period",
+                isBleedingDate ? "End Period" : "Log Period",
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -407,14 +481,18 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
     );
   }
 
-  Widget _buildPhaseInfo(BuildContext context, bool isDark) {
+  Widget _buildPhaseInfo(
+    BuildContext context,
+    bool isDark,
+    DateTime targetDate,
+  ) {
     int dayInCycle = 1;
     if (_activeCycle != null) {
       final start = DateTime.parse(_activeCycle!['start_date']);
-      dayInCycle = DateTime.now().difference(start).inDays + 1;
+      dayInCycle = targetDate.difference(start).inDays + 1;
     } else if (_pastCycles.isNotEmpty) {
       final start = DateTime.parse(_pastCycles.first['start_date']);
-      dayInCycle = DateTime.now().difference(start).inDays + 1;
+      dayInCycle = targetDate.difference(start).inDays + 1;
     }
 
     final phase = MenstrualCycleCalculator.getPhase(
@@ -480,49 +558,73 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
     );
   }
 
-  Widget _buildCycleStatusContent(BuildContext context, bool isDark) {
+  Widget _buildCycleStatusContent(
+    BuildContext context,
+    bool isDark,
+    DateTime targetDate,
+  ) {
     String statusTitle = "No Data";
     String statusSubtitle = "Log your period to start status";
     IconData icon = Icons.calendar_today;
     Color color = Colors.grey;
 
+    // Check if target date is in the future
+    // final isFuture = targetDate.isAfter(DateTime.now());
+
     if (_activeCycle != null) {
       final start = DateTime.parse(_activeCycle!['start_date']);
-      final days = DateTime.now().difference(start).inDays + 1;
-      statusTitle = "Period: Day $days";
-      statusSubtitle = "Flow intensity tracking coming soon";
-      icon = Icons.water_drop;
-      color = AppColors.cyclePeriod;
-    } else if (_pastCycles.isNotEmpty) {
-      final lastStart = DateTime.parse(_pastCycles.first['start_date']);
-      final nextPeriod = MenstrualCycleCalculator.calculateNextPeriodStart(
-        lastStart,
-        _cycleLength,
-      );
-      final daysUntil = nextPeriod.difference(DateTime.now()).inDays;
-      final cycleDay = DateTime.now().difference(lastStart).inDays + 1;
+      // If selected date is BEFORE current cycle start, we should probably look at past cycles?
+      // But keeping simple logic: Calculate relative day.
+      final days = targetDate.difference(start).inDays + 1;
 
-      if (cycleDay >= _cycleLength - 15 && cycleDay <= _cycleLength - 13) {
-        statusTitle = "Ovulation Window";
-        statusSubtitle = "High fertility chance";
-        icon = Icons.egg_alt;
-        color = AppColors.cycleOvulation;
-      } else {
-        if (daysUntil > 0) {
-          statusTitle = "$daysUntil Days";
-          statusSubtitle = "Until next period";
-          icon = Icons.hourglass_empty;
-          color = isDark ? Colors.white70 : Colors.black87;
-        } else if (daysUntil == 0) {
-          statusTitle = "Period Expected";
-          statusSubtitle = "Today";
-          icon = Icons.priority_high;
-          color = AppColors.cyclePeriod;
+      if (days > 0) {
+        statusTitle = "Period: Day $days";
+        statusSubtitle = "Flow intensity tracking coming soon";
+        icon = Icons.water_drop;
+        color = AppColors.cyclePeriod;
+      }
+    }
+
+    // Only overwrite if logic above didn't set meaningful "active period" state OR if we want to show predictions
+    if (statusTitle == "No Data" || _activeCycle == null) {
+      if (_pastCycles.isNotEmpty) {
+        final lastStart = _activeCycle != null
+            ? DateTime.parse(_activeCycle!['start_date'])
+            : DateTime.parse(_pastCycles.first['start_date']);
+
+        final nextPeriod = MenstrualCycleCalculator.calculateNextPeriodStart(
+          lastStart,
+          _cycleLength,
+        );
+
+        // Calculate difference relative to the TARGET DATE
+        final daysUntil = nextPeriod.difference(targetDate).inDays;
+        final cycleDay = targetDate.difference(lastStart).inDays + 1;
+
+        if (cycleDay >= _cycleLength - 15 && cycleDay <= _cycleLength - 13) {
+          statusTitle = "Ovulation Window";
+          statusSubtitle = "High fertility chance";
+          icon = Icons.egg_alt;
+          color = AppColors.cycleOvulation;
         } else {
-          statusTitle = "${daysUntil.abs()} Days Late";
-          statusSubtitle = "Update if started";
-          icon = Icons.warning_amber;
-          color = Colors.orange;
+          if (daysUntil > 0) {
+            statusTitle = "$daysUntil Days";
+            statusSubtitle = "Until next period";
+            icon = Icons.hourglass_empty;
+            color = isDark ? Colors.white70 : Colors.black87;
+          } else if (daysUntil == 0) {
+            statusTitle = "Period Expected";
+            statusSubtitle = "On this day";
+            icon = Icons.priority_high;
+            color = AppColors.cyclePeriod;
+          } else {
+            // For past dates, "Days Late" might be confusing if it was just a past cycle.
+            // But following current logic:
+            statusTitle = "${daysUntil.abs()} Days Late";
+            statusSubtitle = "Update if started";
+            icon = Icons.warning_amber;
+            color = Colors.orange;
+          }
         }
       }
     }
@@ -654,22 +756,44 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
               borderColor = Theme.of(context).primaryColor;
             }
 
-            return Container(
-              decoration: BoxDecoration(
-                color: bgColor,
-                shape: BoxShape.circle,
-                border: borderColor != null
-                    ? Border.all(color: borderColor, width: 2)
-                    : null,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                "$dayNum",
-                style: TextStyle(
-                  color: textColor,
-                  fontWeight: isToday || bgColor != null
-                      ? FontWeight.bold
-                      : FontWeight.normal,
+            return GestureDetector(
+              onTap: () {
+                setState(() {
+                  _selectedDate = date;
+                });
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _isSameDay(date, _selectedDate)
+                      ? Theme.of(context).primaryColor.withOpacity(0.2)
+                      : bgColor,
+                  shape: BoxShape.circle,
+                  border: _isSameDay(date, _selectedDate)
+                      ? Border.all(
+                          color: Theme.of(context).primaryColor,
+                          width: 2,
+                        )
+                      : (borderColor != null || isToday
+                            ? Border.all(
+                                color: isToday
+                                    ? Theme.of(context).primaryColor
+                                    : borderColor!,
+                                width: isToday ? 2 : 1.5,
+                              )
+                            : null),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  "$dayNum",
+                  style: TextStyle(
+                    color: textColor,
+                    fontWeight:
+                        isToday ||
+                            bgColor != null ||
+                            _isSameDay(date, _selectedDate)
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                  ),
                 ),
               ),
             );
