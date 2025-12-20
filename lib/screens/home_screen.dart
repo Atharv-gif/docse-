@@ -371,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ).animate().fadeIn().scale(delay: 400.ms),
                             ),
 
-                            const SizedBox(height: 100), // Bottom padding
+                            const SizedBox(height: 120), // Bottom padding
                           ],
                         ),
                       ),

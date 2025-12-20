@@ -98,7 +98,7 @@ class _TrackersScreenState extends State<TrackersScreen> {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 100),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
         physics: const BouncingScrollPhysics(),
         children: [
           Text(
