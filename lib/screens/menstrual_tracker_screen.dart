@@ -822,9 +822,7 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                                   : AppColors
                                         .cyclePeriod) // Standard Period Color
                             : Colors.transparent)
-                      : (_isSameDay(date, _selectedDate)
-                            ? Theme.of(context).primaryColor.withOpacity(0.2)
-                            : bgColor),
+                      : bgColor,
                   shape: BoxShape.circle,
                   // Border Logic
                   border: _isEditingBleeding
@@ -835,8 +833,8 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                               )) // Light border for unselected
                       : (_isSameDay(date, _selectedDate)
                             ? Border.all(
-                                color: Theme.of(context).primaryColor,
-                                width: 2,
+                                color: isDark ? Colors.white70 : Colors.black87,
+                                width: 2.5,
                               )
                             : (borderColor != null || isToday
                                   ? Border.all(
