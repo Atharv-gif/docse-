@@ -266,21 +266,9 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                                         isDark,
                                       ),
                                     ),
-
                                     const SizedBox(height: 24),
 
-                                    // Phase Info Card
-                                    if (_activeCycle != null ||
-                                        _pastCycles.isNotEmpty) ...[
-                                      _buildGlassContainer(
-                                        context,
-                                        child: _buildPhaseInfo(context, isDark),
-                                      ),
-                                      const SizedBox(height: 24),
-                                    ],
-
-                                    const SizedBox(height: 24),
-
+                                    // Calendar
                                     _buildGlassContainer(
                                       context,
                                       child: Column(
@@ -293,6 +281,16 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                                         ],
                                       ),
                                     ),
+
+                                    const SizedBox(height: 24),
+
+                                    // Phase Info Card
+                                    if (_activeCycle != null ||
+                                        _pastCycles.isNotEmpty)
+                                      _buildGlassContainer(
+                                        context,
+                                        child: _buildPhaseInfo(context, isDark),
+                                      ),
                                     const SizedBox(height: 100),
                                   ],
                                 ),
