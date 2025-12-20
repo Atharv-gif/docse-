@@ -375,11 +375,10 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
         },
         borderRadius: BorderRadius.circular(30),
         child: Container(
-          width: 50,
-          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: BoxDecoration(
             color: bgColor,
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(30),
             boxShadow: [
               BoxShadow(
                 color: bgColor.withOpacity(0.4),
@@ -387,10 +386,21 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                 offset: const Offset(0, 4),
               ),
             ],
-            // Remove border, use solid colors as requested
           ),
-          child: Center(
-            child: Icon(Icons.water_drop_rounded, color: iconColor, size: 28),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.water_drop_rounded, color: iconColor, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                isBleeding ? "End Period" : "Log Period",
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ],
           ),
         ),
       ),
