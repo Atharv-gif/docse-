@@ -220,8 +220,11 @@ A feature-rich tracker for menstrual health with predictive capabilities and cus
 
 3.  **Visualization (`MenstrualTrackerScreen`)**:
     -   **Custom Calendar**: A built-from-scratch grid view that renders events (Period, Ovulation, Fertile) using specific color tokens (`AppColors.cyclePeriod`, `AppColors.cycleOvulation`).
-    -   **Interactive Logging**: Single-button toggle to start/end periods.
-    -   **Status Card**: Displays live status ("Day 5 of Period", "Ovulation Day", or "Period in X Days") using `CycleRepository` logic.
+    -   **Interactive Logging**: 
+        -   **Date Selection**: Users can tap any date to select it.
+        -   **Smart Actions**: The main action button adapts to the selected date (Log Period / End Period).
+        -   **Edit Mode**: "Edit bleeding days" toggles a mode where users can tap dates on the calendar to manually define their bleeding history, which then reconstructs the cycle data in the DB.
+    -   **Status Card**: Displays live status ("Day 5 of Period", "Ovulation Day", or "Period in X Days") relative to the **selected date**.
 
 ### E. Home Screen
 -   **Slivers**: Uses `CustomScrollView` and `SliverToBoxAdapter` for complex scrolling layouts.

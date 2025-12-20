@@ -207,12 +207,22 @@ CREATE TABLE menstrual_cycles (
 
   Future<void> updateCycleEnd(int id, DateTime end) async {
     final db = await instance.database;
-    await db.update(
-      'menstrual_cycles',
-      {'end_date': end.toIso8601String()},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.update('menstrual_cycles', {
+      'end_date': end.toIso8601String(),
+    }, where: 'id = ?');
+  }
+
+  Future<void> replaceAllCycles(List<Map<String, dynamic>> newCycles) async {
+    final db = await instance.database;
+    await db.transaction((txn) async {
+      // 1. Clear all existing
+      await txn.delete('menstrual_cycles');
+
+      // 2. Insert new
+      for (var cycle in newCycles) {
+        await txn.insert('menstrual_cycles', cycle);
+      }
+    });
   }
 
   Future<List<Map<String, dynamic>>> getCycles() async {

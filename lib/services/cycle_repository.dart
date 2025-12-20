@@ -12,6 +12,10 @@ class CycleRepository {
     await _dbHelper.updateCycleEnd(id, end);
   }
 
+  Future<void> replaceAllCycles(List<Map<String, dynamic>> newCycles) async {
+    await _dbHelper.replaceAllCycles(newCycles);
+  }
+
   Future<List<Map<String, dynamic>>> getCycles() async {
     return await _dbHelper.getCycles();
   }
