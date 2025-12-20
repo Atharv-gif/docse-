@@ -524,21 +524,21 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    flex: 185,
+                    flex: 85,
                     child: Container(color: Colors.blue.withOpacity(0.3)),
-                  ), // Underweight
+                  ), // Underweight (10.0 - 18.5 = 8.5)
                   Expanded(
-                    flex: 64,
+                    flex: 65,
                     child: Container(color: Colors.green),
-                  ), // Normal (18.5-24.9)
+                  ), // Normal (18.5 - 25.0 = 6.5)
                   Expanded(
                     flex: 50,
                     child: Container(color: Colors.orange),
-                  ), // Overweight (25-29.9)
+                  ), // Overweight (25.0 - 30.0 = 5.0)
                   Expanded(
                     flex: 100,
                     child: Container(color: Colors.red),
-                  ), // Obese
+                  ), // Obese (30.0 - 40.0 = 10.0)
                 ],
               ),
             ),
