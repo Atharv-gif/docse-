@@ -235,7 +235,37 @@ A feature-rich tracker for menstrual health with predictive capabilities and cus
         -   **Non-Bleeding Days**: Shows "X Days Until Next Period" countdown or "Period Expected" if due today.
         -   **Late**: Shows "X Days Late" if past the predicted start date.
 
-### E. Home Screen
+### F. Medication Tracker Feature
+A comprehensive medication management system with adherence tracking and reminder capabilities.
+
+1.  **Database (`DatabaseHelper`)**:
+    -   **Tables**:
+        -   `medications` (id, name, dosage, type, frequency, time, color)
+        -   `medication_logs` (id, medication_id, scheduled_date, taken_time, status)
+    -   **Migration**: Version 5 includes medication logs table
+    -   **Repositories**: `MedicationRepository` abstracts database calls and provides business logic
+
+2.  **Adherence Tracking**:
+    -   **Status Types**: 'taken', 'skipped', 'pending'
+    -   **Statistics**: Calculates adherence percentage over configurable time periods
+    -   **Today's Stats**: Shows completed vs. total medications for current day
+    -   **Smart Logging**: Prevents duplicate logs for same medication and date
+
+3.  **Visualization (`MedicationTrackerScreen`)**:
+    -   **Hero Image**: Medication-themed header image from Unsplash
+    -   **Statistics Cards**: Shows Active meds, Today's completion, and 7-day adherence percentage
+    -   **Color-Coded Medications**: Each medication has customizable color for visual identification
+    -   **Interactive UI**:
+        -   Tap checkbox to mark medication as taken/pending
+        -   Swipe to delete for easy removal
+        -   Visual indicators (borders, strikethrough) for completion status
+    -   **Add Medication Dialog**:
+        -   Type selector (Pill, Capsule, Liquid, Injection, Drops, Inhaler)
+        -   Time picker for scheduled time
+        -   Frequency options (Daily, Weekly, As Needed)
+        -   Color picker integration ([`ColorPickerDialog`](file:///home/tanuj/Development/Code/docse-scratch/docse/lib/widgets/color_picker_dialog.dart)) with 16 preset colors
+
+### G. Home Screen
 -   **Slivers**: Uses `CustomScrollView` and `SliverToBoxAdapter` for complex scrolling layouts.
 -   **Animation**: Cards animate in using `flutter_animate` (fadeIn, slideX).
 

@@ -12,7 +12,9 @@ import 'package:fl_chart/fl_chart.dart';
 import '../services/database_helper.dart';
 import '../services/hydration_repository.dart';
 import '../services/cycle_repository.dart';
+import 'medication_tracker_screen.dart';
 import 'menstrual_tracker_screen.dart';
+import '../services/medication_repository.dart';
 
 class TrackersScreen extends StatefulWidget {
   const TrackersScreen({super.key});
@@ -25,6 +27,7 @@ class _TrackersScreenState extends State<TrackersScreen> {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
   final HydrationRepository _hydrationRepo = HydrationRepository();
   final CycleRepository _cycleRepo = CycleRepository();
+  final MedicationRepository _medicationRepo = MedicationRepository();
 
   List<Map<String, dynamic>> _weightHistory = [];
   double? _currentWeight;
@@ -32,6 +35,8 @@ class _TrackersScreenState extends State<TrackersScreen> {
 
   int _todayHydration = 0;
   int _hydrationGoal = 2000;
+
+  int _medicationCount = 0;
 
   String _cycleStatusValue = "--";
   String _cycleStatusUnit = "--";
@@ -49,6 +54,8 @@ class _TrackersScreenState extends State<TrackersScreen> {
     final today = DateTime.now();
     final hydration = await _hydrationRepo.getIntake(today);
     final goal = await _hydrationRepo.getGoal();
+
+    final meds = await _medicationRepo.getMedications();
 
     // Load Cycle Data
     String cycleVal = "--";
@@ -80,9 +87,9 @@ class _TrackersScreenState extends State<TrackersScreen> {
           _currentWeight = weights.last['weight'] as double;
         }
         _targetWeight = target;
-        _targetWeight = target;
         _todayHydration = hydration;
         _hydrationGoal = goal;
+        _medicationCount = meds.length;
         _cycleStatusValue = cycleVal;
         _cycleStatusUnit = cycleUnit;
       });
@@ -91,10 +98,7 @@ class _TrackersScreenState extends State<TrackersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Reload data when screen comes into focus (simple way is to rely on build, but better to trigger on nav back)
-    // For now, we rely on the fact that popping back might trigger a rebuild or we can pass a callback.
-    // To be safe, let's reload on build or use RouteAware.
-    // Actually, simpler: just call _loadData() when navigating back.
+    // Reload data when screen comes into focus
 
     return SafeArea(
       child: ListView(
@@ -164,13 +168,21 @@ class _TrackersScreenState extends State<TrackersScreen> {
                   ),
                   TrackerCard(
                     title: "Medication",
-                    value: "2",
-                    unit: "Left",
+                    value: "$_medicationCount",
+                    unit: "Active",
                     color: Theme.of(context).brightness == Brightness.dark
                         ? AppColors.medication
                         : AppColors.medicationLight,
                     icon: Icons.medication_rounded,
-                    onTap: () {},
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const MedicationTrackerScreen(),
+                        ),
+                      );
+                      _loadData();
+                    },
                   ),
                   TrackerCard(
                     title: "Cycle",
