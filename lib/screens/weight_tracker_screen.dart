@@ -241,11 +241,17 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
 
                               const SizedBox(height: 32),
 
-                              // BMI Section
-                              if (_currentWeight != null && _userHeight != null)
-                                _buildBMISection(context, isDark)
-                              else
-                                _buildMissingHeightAlert(context, isDark),
+                              // BMI & Insights Section
+                              if (_userHeight == null)
+                                _buildMissingHeightAlert(context, isDark)
+                              else ...[
+                                _buildHealthyWeightSection(context, isDark),
+                                const SizedBox(height: 24),
+                                if (_currentWeight != null)
+                                  _buildBMISection(context, isDark)
+                                else
+                                  _buildAddWeightPrompt(context, isDark),
+                              ],
 
                               const SizedBox(height: 32),
 
@@ -446,10 +452,6 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
     final bmi = _currentWeight! / (heightM * heightM);
     final (category, color) = _getBMICategory(bmi);
 
-    // Healthy Range: BMI 18.5 - 24.9
-    final minHealthy = 18.5 * heightM * heightM;
-    final maxHealthy = 24.9 * heightM * heightM;
-
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -553,30 +555,98 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
               );
             },
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.black12 : Colors.white54,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHealthyWeightSection(BuildContext context, bool isDark) {
+    final heightM = _userHeight! / 100;
+    // Healthy Range: BMI 18.5 - 24.9
+    final minHealthy = 18.5 * heightM * heightM;
+    final maxHealthy = 24.9 * heightM * heightM;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withOpacity(0.05)
+            : Colors.green.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.1)
+              : Colors.green.withOpacity(0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.health_and_safety_outlined,
+            size: 24,
+            color: isDark ? Colors.white70 : Colors.green,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.health_and_safety_outlined,
-                  size: 20,
-                  color: isDark ? Colors.white70 : Colors.black54,
+                Text(
+                  "Recommended Weight",
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    "Healthy weight for your height:\n${minHealthy.toStringAsFixed(1)} kg - ${maxHealthy.toStringAsFixed(1)} kg",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(height: 1.4),
+                const SizedBox(height: 4),
+                Text(
+                  "${minHealthy.toStringAsFixed(1)} kg - ${maxHealthy.toStringAsFixed(1)} kg",
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: isDark ? Colors.white70 : Colors.black54,
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAddWeightPrompt(BuildContext context, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withOpacity(0.05)
+            : Colors.blue.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.1)
+              : Colors.blue.withOpacity(0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.monitor_weight_outlined,
+            color: isDark ? Colors.white70 : Colors.blue,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              "Add a weight measurement to see your BMI.",
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: _addWeight,
+            icon: Icon(
+              Icons.add_circle,
+              color: isDark ? Colors.white : Colors.blue,
             ),
           ),
         ],

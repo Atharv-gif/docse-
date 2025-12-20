@@ -157,10 +157,11 @@ A comprehensive module for tracking weight with persistence and visualization.
 3.  **UI Details**:
     -   **Back Button**: Placed at the end of the `Stack` to ensure high Z-index (clickable).
     -   **Theme Colors**: All chart elements and icons switch colors based on theme brightness.
-    -   **BMI Calculator**:
-        -   **Logic**: Calculates BMI = Weight / (Height/100)^2.
-        -   **UI**: Displays BMI value, category (Underweight, Normal, Overweight, Obese), and a color-coded gauge.
-        -   **Recommendation**: Shows healthy weight range (BMI 18.5 - 24.9) for the user's height.
+    -   **BMI Calculator & Insights**:
+        -   **Unified Logic**: Decouples "Recommended Weight" from specific weight entries.
+        -   **Recommended Weight**: Automatically displayed if the user's height is set, regardless of weight history.
+        -   **BMI Display**: Shows BMI, category, and gauge only if relevant weight data exists. Prompts user to add weight if missing.
+        -   **Height Prompt**: Shows a specific call-to-action to set height only if it is completely missing from preferences.
 
 ### B. Trackers Dashboard (`TrackersScreen`)
 Displays a grid of health metrics.
