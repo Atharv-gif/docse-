@@ -610,7 +610,7 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
           1;
 
       statusTitle = "Period: Day $dayNum";
-      statusSubtitle = "Flow intensity tracking coming soon";
+      statusSubtitle = ""; // Removed placeholder
       icon = Icons.water_drop;
       color = AppColors.cyclePeriod;
     } else {
@@ -646,11 +646,45 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
           nextPeriod,
         ).difference(DateUtils.dateOnly(targetDate)).inDays;
 
+        // Check for Ovulation/Fertile
+        final ovulationDate = MenstrualCycleCalculator.calculateOvulation(
+          lastStart,
+          _cycleLength,
+        );
+
+        List<DateTime> fertileWindow =
+            MenstrualCycleCalculator.calculateFertileWindowIrregular(
+              lastStart,
+              _pastCycles,
+            );
+        if (fertileWindow.isEmpty) {
+          fertileWindow = MenstrualCycleCalculator.calculateFertileWindow(
+            ovulationDate,
+          );
+        }
+
+        bool isOvulation = _isSameDay(targetDate, ovulationDate);
+        bool isFertile = fertileWindow.any((d) => _isSameDay(targetDate, d));
+
         if (daysUntil > 0) {
           statusTitle = "$daysUntil Days";
+          String phaseMsg = isOvulation
+              ? "Ovulation is expected today"
+              : (isFertile ? "High chances of pregnancy" : "");
+
           statusSubtitle = "Until next period";
-          icon = Icons.hourglass_empty;
-          color = isDark ? Colors.white70 : Colors.black87;
+          if (phaseMsg.isNotEmpty) {
+            statusSubtitle += "\n$phaseMsg";
+          }
+
+          icon = isOvulation
+              ? Icons.egg_alt
+              : (isFertile ? Icons.favorite : Icons.hourglass_empty);
+          color = isOvulation
+              ? AppColors.cycleOvulation
+              : (isFertile
+                    ? AppColors.cycleFertile
+                    : (isDark ? Colors.white70 : Colors.black87));
         } else if (daysUntil == 0) {
           statusTitle = "Period Expected";
           statusSubtitle = "On this day";
@@ -686,12 +720,13 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              Text(
-                statusSubtitle,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isDark ? Colors.white60 : Colors.black54,
+              if (statusSubtitle.isNotEmpty)
+                Text(
+                  statusSubtitle,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: isDark ? Colors.white60 : Colors.black54,
+                  ),
                 ),
-              ),
             ],
           ),
         ),

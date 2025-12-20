@@ -228,7 +228,9 @@ A feature-rich tracker for menstrual health with predictive capabilities and cus
         -   **Smart Actions**: The main action button adapts to the selected date (Log Period / End Period).
         -   **Edit Mode**: "Edit bleeding days" toggles a mode where users can tap dates on the calendar to manually define their bleeding history, which then reconstructs the cycle data in the DB.
     -   **Status Card**: Displays context-aware status relative to the **selected date**:
-        -   **Bleeding Days**: Shows "Period: Day X" (1-based index) if the date falls within a period.
+        -   **Bleeding Days**: Shows "Period: Day X" (1-based index).
+        -   **Fertile Phase**: Shows "High chances of pregnancy".
+        -   **Ovulation Day**: Shows "Ovulation is expected today".
         -   **Non-Bleeding Days**: Shows "X Days Until Next Period" countdown or "Period Expected" if due today.
         -   **Late**: Shows "X Days Late" if past the predicted start date.
 
