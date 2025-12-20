@@ -572,63 +572,95 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
     IconData icon = Icons.calendar_today;
     Color color = Colors.grey;
 
-    // Check if target date is in the future
-    // final isFuture = targetDate.isAfter(DateTime.now());
+    Map<String, dynamic>? bleedingCycle;
 
+    // 1. Check if targetDate is in Active Cycle (Bleeding currently)
     if (_activeCycle != null) {
       final start = DateTime.parse(_activeCycle!['start_date']);
-      // If selected date is BEFORE current cycle start, we should probably look at past cycles?
-      // But keeping simple logic: Calculate relative day.
-      final days = targetDate.difference(start).inDays + 1;
-
-      if (days > 0) {
-        statusTitle = "Period: Day $days";
-        statusSubtitle = "Flow intensity tracking coming soon";
-        icon = Icons.water_drop;
-        color = AppColors.cyclePeriod;
+      // If target is today or future, or any day after start, it matches active bleeding rule
+      if (!DateUtils.dateOnly(targetDate).isBefore(DateUtils.dateOnly(start))) {
+        bleedingCycle = _activeCycle;
       }
     }
 
-    // Only overwrite if logic above didn't set meaningful "active period" state OR if we want to show predictions
-    if (statusTitle == "No Data" || _activeCycle == null) {
-      if (_pastCycles.isNotEmpty) {
-        final lastStart = _activeCycle != null
-            ? DateTime.parse(_activeCycle!['start_date'])
-            : DateTime.parse(_pastCycles.first['start_date']);
+    // 2. Check Past Cycles if not active match
+    if (bleedingCycle == null) {
+      for (var c in _pastCycles) {
+        if (c['end_date'] == null) continue;
+        final start = DateTime.parse(c['start_date']);
+        final end = DateTime.parse(c['end_date']);
+
+        if (!DateUtils.dateOnly(
+              targetDate,
+            ).isBefore(DateUtils.dateOnly(start)) &&
+            !DateUtils.dateOnly(targetDate).isAfter(DateUtils.dateOnly(end))) {
+          bleedingCycle = c;
+          break;
+        }
+      }
+    }
+
+    if (bleedingCycle != null) {
+      // Is Bleeding
+      final start = DateTime.parse(bleedingCycle['start_date']);
+      final dayNum =
+          DateUtils.dateOnly(
+            targetDate,
+          ).difference(DateUtils.dateOnly(start)).inDays +
+          1;
+
+      statusTitle = "Period: Day $dayNum";
+      statusSubtitle = "Flow intensity tracking coming soon";
+      icon = Icons.water_drop;
+      color = AppColors.cyclePeriod;
+    } else {
+      // Not Bleeding - Calculate Countdown relative to the target date
+      // We need to find the cycle that started most recently BEFORE the targetDate
+      DateTime? lastStart;
+
+      final allCycles = [..._pastCycles];
+      if (_activeCycle != null) allCycles.add(_activeCycle!);
+
+      // Filter for cycles starting BEFORE targetDate
+      final validCycles = allCycles.where((c) {
+        final s = DateTime.parse(c['start_date']);
+        return DateUtils.dateOnly(s).isBefore(DateUtils.dateOnly(targetDate));
+      }).toList();
+
+      if (validCycles.isNotEmpty) {
+        // Sort to find latest
+        validCycles.sort(
+          (a, b) => DateTime.parse(
+            b['start_date'],
+          ).compareTo(DateTime.parse(a['start_date'])),
+        );
+        final lastCycle = validCycles.first;
+        lastStart = DateTime.parse(lastCycle['start_date']);
 
         final nextPeriod = MenstrualCycleCalculator.calculateNextPeriodStart(
           lastStart,
           _cycleLength,
         );
 
-        // Calculate difference relative to the TARGET DATE
-        final daysUntil = nextPeriod.difference(targetDate).inDays;
-        final cycleDay = targetDate.difference(lastStart).inDays + 1;
+        final daysUntil = DateUtils.dateOnly(
+          nextPeriod,
+        ).difference(DateUtils.dateOnly(targetDate)).inDays;
 
-        if (cycleDay >= _cycleLength - 15 && cycleDay <= _cycleLength - 13) {
-          statusTitle = "Ovulation Window";
-          statusSubtitle = "High fertility chance";
-          icon = Icons.egg_alt;
-          color = AppColors.cycleOvulation;
+        if (daysUntil > 0) {
+          statusTitle = "$daysUntil Days";
+          statusSubtitle = "Until next period";
+          icon = Icons.hourglass_empty;
+          color = isDark ? Colors.white70 : Colors.black87;
+        } else if (daysUntil == 0) {
+          statusTitle = "Period Expected";
+          statusSubtitle = "On this day";
+          icon = Icons.priority_high;
+          color = AppColors.cyclePeriod;
         } else {
-          if (daysUntil > 0) {
-            statusTitle = "$daysUntil Days";
-            statusSubtitle = "Until next period";
-            icon = Icons.hourglass_empty;
-            color = isDark ? Colors.white70 : Colors.black87;
-          } else if (daysUntil == 0) {
-            statusTitle = "Period Expected";
-            statusSubtitle = "On this day";
-            icon = Icons.priority_high;
-            color = AppColors.cyclePeriod;
-          } else {
-            // For past dates, "Days Late" might be confusing if it was just a past cycle.
-            // But following current logic:
-            statusTitle = "${daysUntil.abs()} Days Late";
-            statusSubtitle = "Update if started";
-            icon = Icons.warning_amber;
-            color = Colors.orange;
-          }
+          statusTitle = "${daysUntil.abs()} Days Late";
+          statusSubtitle = "Update if started";
+          icon = Icons.warning_amber;
+          color = Colors.orange;
         }
       }
     }
