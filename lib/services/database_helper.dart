@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:flutter/foundation.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -19,7 +20,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -66,6 +67,17 @@ CREATE TABLE preferences (
     if (oldVersion < 5) {
       await _createMedicationLogsTable(db);
     }
+    if (oldVersion < 6) {
+      // Add frequency_data column to medications table
+      try {
+        await db.execute(
+          'ALTER TABLE medications ADD COLUMN frequency_data TEXT',
+        );
+      } catch (e) {
+        // Ignore if column already exists (can happen during development/hot restart)
+        debugPrint('Migration error (safe to ignore if Duplicate Column): $e');
+      }
+    }
   }
 
   Future<void> _createMenstrualTable(Database db) async {
@@ -86,6 +98,7 @@ CREATE TABLE menstrual_cycles (
     const idType = 'INTEGER PRIMARY KEY AUTOINCREMENT';
     const textType = 'TEXT NOT NULL';
     const intType = 'INTEGER NOT NULL';
+    const textTypeNullable = 'TEXT';
 
     await db.execute('''
 CREATE TABLE medications (
@@ -95,7 +108,8 @@ CREATE TABLE medications (
   type $textType,
   frequency $textType,
   time $textType,
-  color $intType
+  color $intType,
+  frequency_data $textTypeNullable
 )
 ''');
   }

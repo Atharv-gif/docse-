@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../services/medication_repository.dart';
 import '../widgets/animated_gradient_background.dart';
-import '../widgets/color_picker_dialog.dart';
+import 'add_medication_screen.dart';
 import '../theme/colors.dart';
 
 class MedicationTrackerScreen extends StatefulWidget {
@@ -60,163 +60,14 @@ class _MedicationTrackerScreenState extends State<MedicationTrackerScreen> {
   }
 
   Future<void> _addMedication() async {
-    final nameController = TextEditingController();
-    final dosageController = TextEditingController();
-    final timeController = TextEditingController();
-    String frequency = 'Daily';
-    String type = 'Pill';
-    int color = 0xFFEF5350;
-
-    await showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          return AlertDialog(
-            title: Text(
-              'Add Medication',
-              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Medication Name',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.medication),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: dosageController,
-                    decoration: const InputDecoration(
-                      labelText: 'Dosage (e.g., 500mg)',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.scale),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: timeController,
-                    readOnly: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Time',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.access_time),
-                    ),
-                    onTap: () async {
-                      final time = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay.now(),
-                      );
-                      if (time != null) {
-                        timeController.text = time.format(context);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    value: type,
-                    decoration: const InputDecoration(
-                      labelText: 'Type',
-                      border: OutlineInputBorder(),
-                    ),
-                    items:
-                        [
-                              'Pill',
-                              'Capsule',
-                              'Liquid',
-                              'Injection',
-                              'Drops',
-                              'Inhaler',
-                            ]
-                            .map(
-                              (e) => DropdownMenuItem(value: e, child: Text(e)),
-                            )
-                            .toList(),
-                    onChanged: (val) => setDialogState(() => type = val!),
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    value: frequency,
-                    decoration: const InputDecoration(
-                      labelText: 'Frequency',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: ['Daily', 'Weekly', 'As Needed']
-                        .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                        .toList(),
-                    onChanged: (val) => setDialogState(() => frequency = val!),
-                  ),
-                  const SizedBox(height: 16),
-                  InkWell(
-                    onTap: () async {
-                      await showDialog(
-                        context: context,
-                        builder: (context) => ColorPickerDialog(
-                          selectedColor: color,
-                          onColorSelected: (newColor) {
-                            setDialogState(() => color = newColor);
-                          },
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: Color(color),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          const Text('Choose Color'),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () async {
-                  if (nameController.text.isNotEmpty) {
-                    await _repo.addMedication({
-                      'name': nameController.text,
-                      'dosage': dosageController.text,
-                      'type': type,
-                      'frequency': frequency,
-                      'time': timeController.text,
-                      'color': color,
-                    });
-                    if (mounted) {
-                      Navigator.pop(context);
-                      _loadData();
-                    }
-                  }
-                },
-                child: const Text('Save'),
-              ),
-            ],
-          );
-        },
-      ),
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AddMedicationScreen()),
     );
+
+    if (result == true) {
+      _loadData();
+    }
   }
 
   Future<void> _deleteMedication(int id) async {
