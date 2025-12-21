@@ -259,11 +259,19 @@ A comprehensive medication management system with adherence tracking and reminde
         -   Tap checkbox to mark medication as taken/pending
         -   Swipe to delete for easy removal
         -   Visual indicators (borders, strikethrough) for completion status
-    -   **Add Medication Dialog**:
-        -   Type selector (Pill, Capsule, Liquid, Injection, Drops, Inhaler)
-        -   Time picker for scheduled time
-        -   Frequency options (Daily, Weekly, As Needed)
-        -   Color picker integration ([`ColorPickerDialog`](file:///home/tanuj/Development/Code/docse-scratch/docse/lib/widgets/color_picker_dialog.dart)) with 16 preset colors
+    -   **Add Medication Screen (`AddMedicationScreen`)**:
+        -   **Premium UI**: Full-page experience with `AnimatedGradientBackground` and glassmorphic inputs.
+        -   **Visual Selectors**:
+            -   **Type**: Icon-based selector (Pill, Capsule, Liquid, Injection, Drops, Inhaler).
+            -   **Color**: Circular color swatches.
+        -   **Advanced Frequency Logic**:
+            -   **Daily**: Multiple times per day with custom times.
+            -   **Weekly**: Specific days of the week selector.
+            -   **Monthly**: Calendar view for selecting specific dates.
+        -   **Data Storage**: Frequency schedules are serialized as JSON in the `frequency_data` column.
+            -   **Daily**: `{"type": "daily", "daily": {"times_per_day": 2, "times": ["08:00", "20:00"]}}`
+            -   **Weekly**: `{"type": "weekly", "weekly": {"days": {"Mon": ["08:00"], "Wed": ["09:00"]}}}`
+            -   **Monthly**: `{"type": "monthly", "monthly": {"dates": {"1": ["08:00"], "15": ["08:00"]}}}`
 
 ### G. Home Screen
 -   **Slivers**: Uses `CustomScrollView` and `SliverToBoxAdapter` for complex scrolling layouts.
