@@ -27,7 +27,7 @@ class _MedicationTrackerScreenState extends State<MedicationTrackerScreen> {
   }
 
   Future<void> _loadData() async {
-    final meds = await _repo.getMedications();
+    final meds = await _repo.getMedicationsForDate(DateTime.now());
     final todayStats = await _repo.getTodayStats();
     final adherenceStats = await _repo.getAdherenceStats(7);
 
@@ -379,7 +379,36 @@ class _MedicationTrackerScreenState extends State<MedicationTrackerScreen> {
               ),
               direction: DismissDirection.endToStart,
               onDismissed: (direction) {
-                _deleteMedication(med['id']);
+                // 1. Remove from list immediately
+                setState(() {
+                  _medications.removeAt(index);
+                });
+
+                // 2. Show SnackBar with Undo
+                ScaffoldMessenger.of(context).clearSnackBars();
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(
+                      SnackBar(
+                        content: Text('${med['name']} deleted'),
+                        duration: const Duration(seconds: 5),
+                        action: SnackBarAction(
+                          label: 'Undo',
+                          onPressed: () {
+                            // 3. Restore to list if Undo pressed
+                            setState(() {
+                              _medications.insert(index, med);
+                            });
+                          },
+                        ),
+                      ),
+                    )
+                    .closed
+                    .then((reason) {
+                      // 4. If closed without action (not undo), permanently delete
+                      if (reason != SnackBarClosedReason.action) {
+                        _deleteMedication(med['id']);
+                      }
+                    });
               },
               child: Container(
                 padding: const EdgeInsets.all(16),
