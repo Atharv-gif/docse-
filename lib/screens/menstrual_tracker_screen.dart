@@ -30,11 +30,24 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
   bool _isEditingBleeding = false;
   Set<DateTime> _editedBleedingDays = {};
 
+  // Calendar State
+  late PageController _pageController;
+  final int _initialPage = 1200;
+  late DateTime _baseDate;
+
   @override
   void initState() {
     super.initState();
     _selectedDate = DateTime.now();
+    _baseDate = DateTime(_selectedDate.year, _selectedDate.month);
+    _pageController = PageController(initialPage: _initialPage);
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -735,26 +748,20 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
   }
 
   Widget _buildCalendar(BuildContext context, bool isDark) {
-    final monthStart = DateTime(_focusedDay.year, _focusedDay.month, 1);
-    final daysInMonth = DateUtils.getDaysInMonth(
-      _focusedDay.year,
-      _focusedDay.month,
-    );
-
-    final firstWeekday = monthStart.weekday;
-
-    final events = _getEvents(monthStart);
-
     return Column(
       children: [
+        // Header
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             IconButton(
               icon: const Icon(Icons.chevron_left),
-              onPressed: () => setState(() {
-                _focusedDay = DateTime(_focusedDay.year, _focusedDay.month - 1);
-              }),
+              onPressed: () {
+                _pageController.previousPage(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                );
+              },
             ),
             Text(
               DateFormat('MMMM yyyy').format(_focusedDay),
@@ -764,13 +771,17 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.chevron_right),
-              onPressed: () => setState(() {
-                _focusedDay = DateTime(_focusedDay.year, _focusedDay.month + 1);
-              }),
+              onPressed: () {
+                _pageController.nextPage(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                );
+              },
             ),
           ],
         ),
         const SizedBox(height: 16),
+        // Weekday Headers
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: ["M", "T", "W", "T", "F", "S", "S"]
@@ -787,119 +798,154 @@ class _MenstrualTrackerScreenState extends State<MenstrualTrackerScreen> {
         ),
         const SizedBox(height: 8),
 
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: daysInMonth + (firstWeekday - 1),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
+        // Infinite Sliding Calendar
+        SizedBox(
+          height: 380, // Sufficient height for 6 rows + spacing
+          child: PageView.builder(
+            controller: _pageController,
+            onPageChanged: (index) {
+              final diff = index - _initialPage;
+              final newDate = DateTime(_baseDate.year, _baseDate.month + diff);
+              setState(() {
+                _focusedDay = newDate;
+              });
+            },
+            itemBuilder: (context, index) {
+              final diff = index - _initialPage;
+              final monthStart = DateTime(
+                _baseDate.year,
+                _baseDate.month + diff,
+                1,
+              );
+              return _buildMonthGrid(context, monthStart, isDark);
+            },
           ),
-          itemBuilder: (context, index) {
-            if (index < firstWeekday - 1) {
-              return const SizedBox.shrink();
-            }
-            final dayNum = index - (firstWeekday - 1) + 1;
-            final date = DateTime(_focusedDay.year, _focusedDay.month, dayNum);
-
-            Color? bgColor;
-            Color? borderColor;
-            Color textColor = isDark ? Colors.white : Colors.black;
-            bool isToday = _isSameDay(date, DateTime.now());
-
-            final dayEvents = events[date] ?? [];
-
-            if (dayEvents.contains('period')) {
-              bgColor = AppColors.cyclePeriod;
-              textColor = Colors.white;
-            } else if (dayEvents.contains('predicted_period')) {
-              bgColor = AppColors.cyclePeriod.withOpacity(0.3);
-              borderColor = AppColors.cyclePeriod;
-            } else if (dayEvents.contains('ovulation')) {
-              bgColor = AppColors.cycleOvulation;
-              textColor = Colors.white;
-            } else if (dayEvents.contains('fertile')) {
-              bgColor = AppColors.cycleFertile.withOpacity(0.5);
-            }
-
-            if (isToday) {
-              borderColor = Theme.of(context).primaryColor;
-            }
-
-            final isEditedBleeding = _editedBleedingDays.contains(date);
-
-            return GestureDetector(
-              onTap: () {
-                if (_isEditingBleeding) {
-                  setState(() {
-                    if (_editedBleedingDays.contains(date)) {
-                      _editedBleedingDays.remove(date);
-                    } else {
-                      _editedBleedingDays.add(date);
-                    }
-                  });
-                } else {
-                  setState(() {
-                    _selectedDate = date;
-                  });
-                }
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  // Background Color Logic
-                  color: _isEditingBleeding
-                      ? (isEditedBleeding
-                            ? (date.isAfter(DateTime.now())
-                                  ? AppColors.cyclePeriod.withOpacity(
-                                      0.5,
-                                    ) // Future/Predicted color
-                                  : AppColors
-                                        .cyclePeriod) // Standard Period Color
-                            : Colors.transparent)
-                      : bgColor,
-                  shape: BoxShape.circle,
-                  // Border Logic
-                  border: _isEditingBleeding
-                      ? (isEditedBleeding
-                            ? null // No border for selected bleeding days in edit mode
-                            : Border.all(
-                                color: Colors.grey.withOpacity(0.3),
-                              )) // Light border for unselected
-                      : (_isSameDay(date, _selectedDate)
-                            ? Border.all(
-                                color: isDark ? Colors.white70 : Colors.black87,
-                                width: 2.5,
-                              )
-                            : (borderColor != null || isToday
-                                  ? Border.all(
-                                      color: isToday
-                                          ? Theme.of(context).primaryColor
-                                          : borderColor!,
-                                      width: isToday ? 2 : 1.5,
-                                    )
-                                  : null)),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  "$dayNum",
-                  style: TextStyle(
-                    color: _isEditingBleeding
-                        ? (isEditedBleeding ? Colors.white : textColor)
-                        : textColor,
-                    fontWeight:
-                        isToday ||
-                            bgColor != null ||
-                            _isSameDay(date, _selectedDate)
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                  ),
-                ),
-              ),
-            );
-          },
         ),
       ],
+    );
+  }
+
+  Widget _buildMonthGrid(
+    BuildContext context,
+    DateTime monthStart,
+    bool isDark,
+  ) {
+    final daysInMonth = DateUtils.getDaysInMonth(
+      monthStart.year,
+      monthStart.month,
+    );
+    final firstWeekday = monthStart.weekday;
+    final events = _getEvents(monthStart);
+
+    return GridView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: daysInMonth + (firstWeekday - 1),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 7,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+      ),
+      itemBuilder: (context, index) {
+        if (index < firstWeekday - 1) {
+          return const SizedBox.shrink();
+        }
+        final dayNum = index - (firstWeekday - 1) + 1;
+        final date = DateTime(monthStart.year, monthStart.month, dayNum);
+
+        Color? bgColor;
+        Color? borderColor;
+        Color textColor = isDark ? Colors.white : Colors.black;
+        bool isToday = _isSameDay(date, DateTime.now());
+
+        final dayEvents = events[date] ?? [];
+
+        if (dayEvents.contains('period')) {
+          bgColor = AppColors.cyclePeriod;
+          textColor = Colors.white;
+        } else if (dayEvents.contains('predicted_period')) {
+          bgColor = AppColors.cyclePeriod.withOpacity(0.3);
+          borderColor = AppColors.cyclePeriod;
+        } else if (dayEvents.contains('ovulation')) {
+          bgColor = AppColors.cycleOvulation;
+          textColor = Colors.white;
+        } else if (dayEvents.contains('fertile')) {
+          bgColor = AppColors.cycleFertile.withOpacity(0.5);
+        }
+
+        if (isToday) {
+          borderColor = Theme.of(context).primaryColor;
+        }
+
+        final isEditedBleeding = _editedBleedingDays.contains(date);
+
+        return GestureDetector(
+          onTap: () {
+            if (_isEditingBleeding) {
+              setState(() {
+                if (_editedBleedingDays.contains(date)) {
+                  _editedBleedingDays.remove(date);
+                } else {
+                  _editedBleedingDays.add(date);
+                }
+              });
+            } else {
+              setState(() {
+                _selectedDate = date;
+              });
+            }
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              // Background Color Logic
+              color: _isEditingBleeding
+                  ? (isEditedBleeding
+                        ? (date.isAfter(DateTime.now())
+                              ? AppColors.cyclePeriod.withOpacity(
+                                  0.5,
+                                ) // Future/Predicted color
+                              : AppColors.cyclePeriod) // Standard Period Color
+                        : Colors.transparent)
+                  : bgColor,
+              shape: BoxShape.circle,
+              // Border Logic
+              border: _isEditingBleeding
+                  ? (isEditedBleeding
+                        ? null // No border for selected bleeding days in edit mode
+                        : Border.all(
+                            color: Colors.grey.withOpacity(0.3),
+                          )) // Light border for unselected
+                  : (_isSameDay(date, _selectedDate)
+                        ? Border.all(
+                            color: isDark ? Colors.white70 : Colors.black87,
+                            width: 2.5,
+                          )
+                        : (borderColor != null || isToday
+                              ? Border.all(
+                                  color: isToday
+                                      ? Theme.of(context).primaryColor
+                                      : borderColor!,
+                                  width: isToday ? 2 : 1.5,
+                                )
+                              : null)),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              "$dayNum",
+              style: TextStyle(
+                color: _isEditingBleeding
+                    ? (isEditedBleeding ? Colors.white : textColor)
+                    : textColor,
+                fontWeight:
+                    isToday ||
+                        bgColor != null ||
+                        _isSameDay(date, _selectedDate)
+                    ? FontWeight.bold
+                    : FontWeight.normal,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
