@@ -81,6 +81,9 @@ class MedicationRepository {
   Future<Map<String, dynamic>> getTodayStats() async {
     final today = DateTime.now();
 
+    // 0. Get ALL medications for "Active" count
+    final allMeds = await getMedications();
+
     // 1. Get medications scheduled for TODAY only
     final todayMeds = await getMedicationsForDate(today);
     final total = todayMeds.length;
@@ -95,7 +98,7 @@ class MedicationRepository {
     }
 
     return {
-      'active': total, // "Active" implies scheduled for today
+      'active': allMeds.length, // "Active" now implies Total Registered Meds
       'total': total,
       'taken': taken,
       'pending': total - taken,

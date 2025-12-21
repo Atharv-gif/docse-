@@ -9,7 +9,9 @@ import '../widgets/monthly_frequency_selector.dart';
 import '../theme/colors.dart';
 
 class AddMedicationScreen extends StatefulWidget {
-  const AddMedicationScreen({super.key});
+  final Map<String, dynamic>? medication;
+
+  const AddMedicationScreen({super.key, this.medication});
 
   @override
   State<AddMedicationScreen> createState() => _AddMedicationScreenState();
@@ -18,8 +20,8 @@ class AddMedicationScreen extends StatefulWidget {
 class _AddMedicationScreenState extends State<AddMedicationScreen> {
   final MedicationRepository _repo = MedicationRepository();
 
-  final nameController = TextEditingController();
-  final dosageController = TextEditingController();
+  late TextEditingController nameController;
+  late TextEditingController dosageController;
 
   String frequencyType = 'Daily';
   String medicationType = 'Pill';
@@ -49,6 +51,39 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     0xFF8D6E63, // Brown
     0xFF78909C, // Blue Grey
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _initData();
+  }
+
+  void _initData() {
+    if (widget.medication != null) {
+      final med = widget.medication!;
+      nameController = TextEditingController(text: med['name']);
+      dosageController = TextEditingController(text: med['dosage']);
+      medicationType = med['type'];
+      frequencyType = med['frequency'];
+      color = med['color'];
+
+      if (med['frequency_data'] != null) {
+        try {
+          final fullData = jsonDecode(med['frequency_data']);
+          if (fullData[frequencyType.toLowerCase()] != null) {
+            frequencyData = Map<String, dynamic>.from(
+              fullData[frequencyType.toLowerCase()],
+            );
+          }
+        } catch (e) {
+          debugPrint('Error parsing frequency data: $e');
+        }
+      }
+    } else {
+      nameController = TextEditingController();
+      dosageController = TextEditingController();
+    }
+  }
 
   @override
   void dispose() {
@@ -90,7 +125,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       }
     }
 
-    await _repo.addMedication({
+    final medData = {
       'name': nameController.text,
       'dosage': dosageController.text,
       'type': medicationType,
@@ -98,7 +133,16 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       'time': primaryTime,
       'color': color,
       'frequency_data': jsonEncode(fullFrequencyData),
-    });
+    };
+
+    if (widget.medication != null) {
+      await _repo.updateMedication({
+        ...medData,
+        'id': widget.medication!['id'],
+      });
+    } else {
+      await _repo.addMedication(medData);
+    }
 
     if (mounted) {
       Navigator.pop(context, true);
@@ -169,7 +213,9 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 
                               // Title
                               Text(
-                                'New Medication',
+                                widget.medication != null
+                                    ? 'Edit Medication'
+                                    : 'New Medication',
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineMedium

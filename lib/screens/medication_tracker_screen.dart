@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../services/medication_repository.dart';
 import '../widgets/animated_gradient_background.dart';
 import 'add_medication_screen.dart';
+import 'all_medications_screen.dart';
 import '../theme/colors.dart';
 
 class MedicationTrackerScreen extends StatefulWidget {
@@ -72,6 +73,14 @@ class _MedicationTrackerScreenState extends State<MedicationTrackerScreen> {
 
   Future<void> _deleteMedication(int id) async {
     await _repo.deleteMedication(id);
+    _loadData();
+  }
+
+  Future<void> _viewAllMedications() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AllMedicationsScreen()),
+    );
     _loadData();
   }
 
@@ -198,13 +207,16 @@ class _MedicationTrackerScreenState extends State<MedicationTrackerScreen> {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: _buildStatCard(
-                                      context,
-                                      "Active",
-                                      "$activeMeds",
-                                      "Meds",
-                                      Icons.medication_outlined,
-                                      isDark,
+                                    child: GestureDetector(
+                                      onTap: _viewAllMedications,
+                                      child: _buildStatCard(
+                                        context,
+                                        "Active",
+                                        "$activeMeds",
+                                        "Meds",
+                                        Icons.medication_outlined,
+                                        isDark,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 12),

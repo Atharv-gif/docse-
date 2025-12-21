@@ -272,6 +272,10 @@ A comprehensive medication management system with adherence tracking and reminde
             -   **Daily**: `{"type": "daily", "daily": {"times_per_day": 2, "times": ["08:00", "20:00"]}}`
             -   **Weekly**: `{"type": "weekly", "weekly": {"days": {"Mon": ["08:00"], "Wed": ["09:00"]}}}`
             -   **Monthly**: `{"type": "monthly", "monthly": {"dates": {"1": ["08:00"], "15": ["08:00"]}}}`
+    -   **All Medications Page (`AllMedicationsScreen`)**:
+        -   **Purpose**: Central hub to view, edit, and delete all registered medications.
+        -   **Access**: Tap on the "Active Meds" stat card in the tracker screen.
+        -   **Editing**: Reuses `AddMedicationScreen` with pre-filled data. Handled by passing `Map<String, dynamic>? medication` to the constructor.
 
 ### G. Home Screen
 -   **Slivers**: Uses `CustomScrollView` and `SliverToBoxAdapter` for complex scrolling layouts.
