@@ -191,7 +191,9 @@ class _DailyFrequencySelectorState extends State<DailyFrequencySelector> {
                       style: GoogleFonts.poppins(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).primaryColor,
+                        color: isDark
+                            ? Colors.white
+                            : Theme.of(context).primaryColor,
                       ),
                     ),
                   ],
