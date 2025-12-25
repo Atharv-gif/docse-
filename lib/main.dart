@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'screens/main_scaffold.dart';
+
+import 'screens/login_screen.dart';
 import 'theme/colors.dart';
 
 import 'dart:io';
@@ -56,7 +57,7 @@ class _MyAppState extends State<MyApp> {
             cardColor: AppColors.cardDark,
             textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
           ),
-          home: MainScaffold(themeNotifier: _themeNotifier),
+          home: LoginScreen(themeNotifier: _themeNotifier),
         );
       },
     );
