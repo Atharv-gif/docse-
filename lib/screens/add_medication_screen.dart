@@ -157,282 +157,240 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Hero Image
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 250,
-            child: Image.network(
-              'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?q=80&w=3230&auto=format&fit=crop',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Content
+          // Background
           Positioned.fill(
-            child: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                const SliverToBoxAdapter(child: SizedBox(height: 180)),
-                SliverToBoxAdapter(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(32),
+            child: AnimatedGradientBackground(
+              isDarkTheme: isDark,
+              child: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: Colors.black26,
+                            child: IconButton(
+                              icon: const Icon(
+                                Icons.arrow_back,
+                                color: Colors.white,
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Text(
+                            widget.medication != null
+                                ? 'Edit Medication'
+                                : 'New Medication',
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: GoogleFonts.poppins().fontFamily,
+                                ),
+                          ),
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, -5),
-                        ),
-                      ],
                     ),
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(32),
-                      ),
-                      child: AnimatedGradientBackground(
-                        isDarkTheme: isDark,
-                        child: Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Center(
-                                child: Container(
-                                  width: 40,
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey.withOpacity(0.3),
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
+
+                    // Content
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.all(24.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Name Input
+                            _buildSectionTitle('Medication Details'),
+                            const SizedBox(height: 16),
+                            _buildGlassContainer(
+                              context,
+                              child: TextField(
+                                controller: nameController,
+                                decoration: _buildInputDecoration(
+                                  context,
+                                  'Name',
+                                  Icons.medication_outlined,
+                                  isDark,
                                 ),
                               ),
-                              const SizedBox(height: 24),
-
-                              // Title
-                              Text(
-                                widget.medication != null
-                                    ? 'Edit Medication'
-                                    : 'New Medication',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily:
-                                          GoogleFonts.poppins().fontFamily,
-                                    ),
+                            ),
+                            const SizedBox(height: 16),
+                            _buildGlassContainer(
+                              context,
+                              child: TextField(
+                                controller: dosageController,
+                                decoration: _buildInputDecoration(
+                                  context,
+                                  'Dosage (e.g. 500mg)',
+                                  Icons.scale_outlined,
+                                  isDark,
+                                ),
                               ),
-                              const SizedBox(height: 32),
+                            ),
+                            const SizedBox(height: 32),
 
-                              // Name Input
-                              _buildSectionTitle('Medication Details'),
-                              const SizedBox(height: 16),
-                              _buildGlassContainer(
-                                context,
-                                child: TextField(
-                                  controller: nameController,
-                                  decoration: _buildInputDecoration(
-                                    context,
-                                    'Name',
-                                    Icons.medication_outlined,
+                            // Type Selector
+                            _buildSectionTitle('Type'),
+                            const SizedBox(height: 16),
+                            SizedBox(
+                              height: 100,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: _medicationTypes.length,
+                                separatorBuilder: (c, i) =>
+                                    const SizedBox(width: 12),
+                                itemBuilder: (context, index) {
+                                  final type = _medicationTypes[index];
+                                  final isSelected =
+                                      medicationType == type['name'];
+                                  return _buildTypeSelector(
+                                    type['name'] as String,
+                                    type['icon'] as IconData,
+                                    isSelected,
                                     isDark,
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
-                              const SizedBox(height: 16),
-                              _buildGlassContainer(
-                                context,
-                                child: TextField(
-                                  controller: dosageController,
-                                  decoration: _buildInputDecoration(
-                                    context,
-                                    'Dosage (e.g. 500mg)',
-                                    Icons.scale_outlined,
-                                    isDark,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 32),
+                            ),
+                            const SizedBox(height: 32),
 
-                              // Type Selector
-                              _buildSectionTitle('Type'),
-                              const SizedBox(height: 16),
-                              SizedBox(
-                                height: 100,
-                                child: ListView.separated(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: _medicationTypes.length,
-                                  separatorBuilder: (c, i) =>
-                                      const SizedBox(width: 12),
-                                  itemBuilder: (context, index) {
-                                    final type = _medicationTypes[index];
-                                    final isSelected =
-                                        medicationType == type['name'];
-                                    return _buildTypeSelector(
-                                      type['name'] as String,
-                                      type['icon'] as IconData,
-                                      isSelected,
-                                      isDark,
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 32),
+                            // Color Selector
+                            _buildSectionTitle('Color Code'),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: _colors
+                                  .map((c) => _buildColorSelector(c))
+                                  .toList(),
+                            ),
+                            const SizedBox(height: 32),
 
-                              // Color Selector
-                              _buildSectionTitle('Color Code'),
-                              const SizedBox(height: 16),
-                              Wrap(
-                                spacing: 12,
-                                runSpacing: 12,
-                                children: _colors
-                                    .map((c) => _buildColorSelector(c))
-                                    .toList(),
+                            // Frequency
+                            _buildSectionTitle('Schedule'),
+                            const SizedBox(height: 16),
+                            Container(
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.black26
+                                    : Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              const SizedBox(height: 32),
-
-                              // Frequency
-                              _buildSectionTitle('Schedule'),
-                              const SizedBox(height: 16),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? Colors.black26
-                                      : Colors.grey.shade200,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                padding: const EdgeInsets.all(4),
-                                child: Row(
-                                  children: ['Daily', 'Weekly', 'Monthly'].map((
-                                    f,
-                                  ) {
-                                    final isSelected = frequencyType == f;
-                                    return Expanded(
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            frequencyType = f;
-                                            // Reset default data based on type
-                                            if (f == 'Daily') {
-                                              frequencyData = {
-                                                'times_per_day': 1,
-                                                'times': ['08:00'],
-                                              };
-                                            } else if (f == 'Weekly') {
-                                              frequencyData = {
-                                                'days': <String, dynamic>{},
-                                              };
-                                            } else if (f == 'Monthly') {
-                                              frequencyData = {
-                                                'dates': <String, dynamic>{},
-                                              };
-                                            }
-                                          });
-                                        },
-                                        child: AnimatedContainer(
-                                          duration: const Duration(
-                                            milliseconds: 200,
+                              padding: const EdgeInsets.all(4),
+                              child: Row(
+                                children: ['Daily', 'Weekly', 'Monthly'].map((
+                                  f,
+                                ) {
+                                  final isSelected = frequencyType == f;
+                                  return Expanded(
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          frequencyType = f;
+                                          // Reset default data based on type
+                                          if (f == 'Daily') {
+                                            frequencyData = {
+                                              'times_per_day': 1,
+                                              'times': ['08:00'],
+                                            };
+                                          } else if (f == 'Weekly') {
+                                            frequencyData = {
+                                              'days': <String, dynamic>{},
+                                            };
+                                          } else if (f == 'Monthly') {
+                                            frequencyData = {
+                                              'dates': <String, dynamic>{},
+                                            };
+                                          }
+                                        });
+                                      },
+                                      child: AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 200,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 10,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isSelected
+                                              ? Theme.of(context).cardColor
+                                              : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
                                           ),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 10,
-                                          ),
-                                          decoration: BoxDecoration(
+                                          boxShadow: isSelected
+                                              ? [
+                                                  BoxShadow(
+                                                    color: Colors.black
+                                                        .withOpacity(0.05),
+                                                    blurRadius: 4,
+                                                    offset: const Offset(0, 2),
+                                                  ),
+                                                ]
+                                              : null,
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Text(
+                                          f,
+                                          style: TextStyle(
+                                            fontWeight: isSelected
+                                                ? FontWeight.bold
+                                                : FontWeight.w500,
                                             color: isSelected
-                                                ? Theme.of(context).cardColor
-                                                : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                            boxShadow: isSelected
-                                                ? [
-                                                    BoxShadow(
-                                                      color: Colors.black
-                                                          .withOpacity(0.05),
-                                                      blurRadius: 4,
-                                                      offset: const Offset(
-                                                        0,
-                                                        2,
-                                                      ),
-                                                    ),
-                                                  ]
-                                                : null,
-                                          ),
-                                          alignment: Alignment.center,
-                                          child: Text(
-                                            f,
-                                            style: TextStyle(
-                                              fontWeight: isSelected
-                                                  ? FontWeight.bold
-                                                  : FontWeight.w500,
-                                              color: isSelected
-                                                  ? (isDark
-                                                        ? Colors.white
-                                                        : Colors.black)
-                                                  : Colors.grey,
-                                            ),
+                                                ? (isDark
+                                                      ? Colors.white
+                                                      : Colors.black)
+                                                : Colors.grey,
                                           ),
                                         ),
                                       ),
-                                    );
-                                  }).toList(),
-                                ),
+                                    ),
+                                  );
+                                }).toList(),
                               ),
-                              const SizedBox(height: 24),
+                            ),
+                            const SizedBox(height: 24),
 
-                              // Frequency Specific Selector
-                              _buildFrequencyContent(isDark),
+                            // Frequency Specific Selector
+                            _buildFrequencyContent(isDark),
 
-                              const SizedBox(height: 40),
+                            const SizedBox(height: 40),
 
-                              // Save Button
-                              SizedBox(
-                                width: double.infinity,
-                                height: 56,
-                                child: FilledButton(
-                                  onPressed: _saveMedication,
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: isDark
-                                        ? AppColors.medication
-                                        : AppColors.medicationLight,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Save Medication',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                            // Save Button
+                            SizedBox(
+                              width: double.infinity,
+                              height: 56,
+                              child: FilledButton(
+                                onPressed: _saveMedication,
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: isDark
+                                      ? AppColors.medication
+                                      : AppColors.medicationLight,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
                                   ),
                                 ),
+                                child: const Text(
+                                  'Save Medication',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
-                              const SizedBox(height: 40),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(height: 40),
+                          ],
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-
-          // Back Button
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
-            left: 16,
-            child: CircleAvatar(
-              backgroundColor: Colors.black26,
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-                onPressed: () => Navigator.pop(context),
               ),
             ),
           ),
