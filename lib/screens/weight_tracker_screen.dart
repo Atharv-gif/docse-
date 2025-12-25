@@ -222,7 +222,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                           "--",
                                       "kg",
                                       Icons.monitor_weight_outlined,
-                                      null,
+                                      _addWeight,
                                     ),
                                   ),
                                   const SizedBox(width: 16),
