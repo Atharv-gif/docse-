@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import '../services/medication_repository.dart';
@@ -230,23 +231,29 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
                               // Name Input
                               _buildSectionTitle('Medication Details'),
                               const SizedBox(height: 16),
-                              TextField(
-                                controller: nameController,
-                                decoration: _buildInputDecoration(
-                                  context,
-                                  'Name',
-                                  Icons.medication_outlined,
-                                  isDark,
+                              _buildGlassContainer(
+                                context,
+                                child: TextField(
+                                  controller: nameController,
+                                  decoration: _buildInputDecoration(
+                                    context,
+                                    'Name',
+                                    Icons.medication_outlined,
+                                    isDark,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              TextField(
-                                controller: dosageController,
-                                decoration: _buildInputDecoration(
-                                  context,
-                                  'Dosage (e.g. 500mg)',
-                                  Icons.scale_outlined,
-                                  isDark,
+                              _buildGlassContainer(
+                                context,
+                                child: TextField(
+                                  controller: dosageController,
+                                  decoration: _buildInputDecoration(
+                                    context,
+                                    'Dosage (e.g. 500mg)',
+                                    Icons.scale_outlined,
+                                    isDark,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 32),
@@ -450,25 +457,11 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     return InputDecoration(
       labelText: label,
       prefixIcon: Icon(icon),
-      filled: true,
-      fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(
-          color: isDark ? Colors.white10 : Colors.grey.withOpacity(0.2),
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(
-          color: isDark ? AppColors.medication : AppColors.medicationLight,
-          width: 2,
-        ),
-      ),
+      filled: false,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 
@@ -483,40 +476,67 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
         : AppColors.medicationLight;
     return GestureDetector(
       onTap: () => setState(() => medicationType = name),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 80,
-        decoration: BoxDecoration(
-          color: isSelected
-              ? selectedColor.withOpacity(0.2)
-              : (isDark ? Colors.white.withOpacity(0.05) : Colors.white),
-          border: Border.all(
-            color: isSelected
-                ? selectedColor
-                : (isDark ? Colors.white10 : Colors.grey.withOpacity(0.2)),
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
+      child: _buildGlassContainer(
+        context,
+        borderRadius: BorderRadius.circular(16),
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? selectedColor : Colors.grey,
-              size: 28,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              name,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        isSelected: isSelected,
+        selectedColor: selectedColor,
+        child: SizedBox(
+          width: 80,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
                 color: isSelected ? selectedColor : Colors.grey,
+                size: 28,
               ),
+              const SizedBox(height: 8),
+              Text(
+                name,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  color: isSelected ? selectedColor : Colors.grey,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassContainer(
+    BuildContext context, {
+    required Widget child,
+    BorderRadius? borderRadius,
+    EdgeInsets? padding,
+    bool isSelected = false,
+    Color? selectedColor,
+  }) {
+    return ClipRRect(
+      borderRadius: borderRadius ?? BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? selectedColor?.withOpacity(0.2)
+                : (Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white.withOpacity(0.05)
+                      : Colors.white.withOpacity(0.4)),
+            borderRadius: borderRadius ?? BorderRadius.circular(16),
+            border: Border.all(
+              color: isSelected
+                  ? (selectedColor ?? Colors.white)
+                  : Colors.white.withOpacity(0.2),
+              width: isSelected ? 2 : 1,
             ),
-          ],
+          ),
+          child: child,
         ),
       ),
     );

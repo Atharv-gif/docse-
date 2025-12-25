@@ -129,6 +129,8 @@ Widget _buildGlassContainer(
 -   `WeightTrackerScreen`: Stats, BMI, Charts
 -   `HydrationTrackerScreen`: Stats, Progress, Charts, Quick Add
 -   `MenstrualTrackerScreen`: Calendar, Status, Phase Info
+-   `MedicationTrackerScreen`: Stats, List Items
+-   `AddMedicationScreen`: Inputs, Selectors
 -   `CustomBottomNavBar`: Navigation bar at the bottom
 
 **Performance Considerations:**

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../services/medication_repository.dart';
@@ -309,6 +310,31 @@ class _MedicationTrackerScreenState extends State<MedicationTrackerScreen> {
     );
   }
 
+  Widget _buildGlassContainer(
+    BuildContext context, {
+    required Widget child,
+    BorderRadius? borderRadius,
+    EdgeInsets? padding,
+  }) {
+    return ClipRRect(
+      borderRadius: borderRadius ?? BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          padding: padding ?? const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white.withOpacity(0.05)
+                : Colors.white.withOpacity(0.4),
+            borderRadius: borderRadius ?? BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withOpacity(0.2)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   Widget _buildStatCard(
     BuildContext context,
     String label,
@@ -317,13 +343,10 @@ class _MedicationTrackerScreenState extends State<MedicationTrackerScreen> {
     IconData icon,
     bool isDark,
   ) {
-    return Container(
+    return _buildGlassContainer(
+      context,
+      borderRadius: BorderRadius.circular(20),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -422,18 +445,10 @@ class _MedicationTrackerScreenState extends State<MedicationTrackerScreen> {
                       }
                     });
               },
-              child: Container(
+              child: _buildGlassContainer(
+                context,
+                borderRadius: BorderRadius.circular(20),
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isTaken
-                        ? Color(med['color'] as int).withOpacity(0.5)
-                        : Colors.white.withOpacity(0.2),
-                    width: isTaken ? 2 : 1,
-                  ),
-                ),
                 child: Row(
                   children: [
                     // Checkbox
