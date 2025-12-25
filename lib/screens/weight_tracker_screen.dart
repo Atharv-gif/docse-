@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -313,21 +314,16 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              Container(
-                                height: 300,
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(0.2),
-                                  ),
+                              _buildGlassContainer(
+                                context,
+                                child: SizedBox(
+                                  height: 300,
+                                  child: _weightHistory.isEmpty
+                                      ? const Center(
+                                          child: Text("No data available"),
+                                        )
+                                      : LineChart(_buildChartData(isDark)),
                                 ),
-                                child: _weightHistory.isEmpty
-                                    ? const Center(
-                                        child: Text("No data available"),
-                                      )
-                                    : LineChart(_buildChartData(isDark)),
                               ),
                               const SizedBox(height: 16),
                               Center(
@@ -380,6 +376,26 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
     );
   }
 
+  Widget _buildGlassContainer(BuildContext context, {required Widget child}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white.withOpacity(0.05)
+                : Colors.white.withOpacity(0.4),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withOpacity(0.2)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   Widget _buildStatCard(
     BuildContext context,
     String label,
@@ -390,13 +406,8 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
   ) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withOpacity(0.2)),
-        ),
+      child: _buildGlassContainer(
+        context,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -437,19 +448,8 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
   }
 
   Widget _buildMissingHeightAlert(BuildContext context, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withOpacity(0.05)
-            : Colors.orange.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.orange.withOpacity(0.3),
-        ),
-      ),
+    return _buildGlassContainer(
+      context,
       child: Row(
         children: [
           Icon(
@@ -475,13 +475,8 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
     final bmi = _currentWeight! / (heightM * heightM);
     final (category, color) = _getBMICategory(bmi);
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
-      ),
+    return _buildGlassContainer(
+      context,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -589,19 +584,8 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
     final minHealthy = 18.5 * heightM * heightM;
     final maxHealthy = 24.9 * heightM * heightM;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withOpacity(0.05)
-            : Colors.green.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.green.withOpacity(0.3),
-        ),
-      ),
+    return _buildGlassContainer(
+      context,
       child: Row(
         children: [
           Icon(
@@ -637,19 +621,8 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
   }
 
   Widget _buildAddWeightPrompt(BuildContext context, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withOpacity(0.05)
-            : Colors.blue.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.blue.withOpacity(0.3),
-        ),
-      ),
+    return _buildGlassContainer(
+      context,
       child: Row(
         children: [
           Icon(
