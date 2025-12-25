@@ -1,4 +1,4 @@
-package com.example.docse
+package com.medcortico.docse
 
 import io.flutter.embedding.android.FlutterActivity
 
