@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "560799581614",
+    "project_id": "medcortico-6bcea",
+    "storage_bucket": "medcortico-6bcea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:560799581614:android:2f6eedf8f2de97fd63f43f",
+        "android_client_info": {
+          "package_name": "com.medcortico.docse"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "560799581614-gsd0d1ljrajq8b2c0eb8v50es9pq2f8m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMoRpckQo78Da046oEjfGleFME_QXaVVM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "560799581614-gsd0d1ljrajq8b2c0eb8v50es9pq2f8m.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "560799581614-34193q8aq9469068rglhqfqaboguhsln.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.docse"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
