@@ -392,6 +392,24 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
             ),
           ),
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 10,
+            right: 16,
+            child: CircleAvatar(
+              backgroundColor: Colors.black26,
+              child: IconButton(
+                icon: Icon(
+                  isDark ? Icons.light_mode : Icons.dark_mode,
+                  color: Colors.white,
+                ),
+                onPressed: () {
+                  widget.themeNotifier.value = isDark
+                      ? ThemeMode.light
+                      : ThemeMode.dark;
+                },
+              ),
+            ),
+          ),
         ],
       ),
     );
