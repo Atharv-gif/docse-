@@ -145,6 +145,11 @@ CREATE TABLE IF NOT EXISTS medication_logs (
     return await db.query('weight_entries', orderBy: 'date ASC');
   }
 
+  Future<int> deleteWeight(int id) async {
+    final db = await instance.database;
+    return await db.delete('weight_entries', where: 'id = ?', whereArgs: [id]);
+  }
+
   // Preferences Operations (Target Weight)
   Future<void> setTargetWeight(double weight) async {
     final db = await instance.database;

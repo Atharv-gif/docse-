@@ -146,13 +146,14 @@ A comprehensive module for tracking weight with persistence and visualization.
 1.  **Database (`DatabaseHelper`)**:
     -   **Singleton**: Ensures a single DB connection.
     -   **Tables**: `weight_entries` (id, weight, date) and `preferences` (target_weight, user_name, user_dob, user_sex, user_height).
-    -   **Methods**: `addWeight`, `getWeights`, `setTargetWeight`, `setUserName`, `setUserDob`, `setUserSex`, `setUserHeight`.
+    -   **Methods**: `addWeight`, `getWeights`, `deleteWeight`, `setTargetWeight`, `setUserName`, `setUserDob`, `setUserSex`, `setUserHeight`.
 
 2.  **Visualization (`WeightTrackerScreen`)**:
     -   **Library**: `fl_chart`.
     -   **Filtering**: Supports Weekly (7d), Monthly (30d), and Yearly (365d) views using `SegmentedButton`.
     -   **X-Axis**: Uses `DateTime` milliseconds for accurate time-based plotting.
     -   **Y-Axis**: Dynamic limits (`min - 30`, `max + 30`) to center the chart.
+    -   **History**: Tapping the chart opens `WeightHistoryScreen` to view, add, and delete weight records.
 
 3.  **UI Details**:
     -   **Back Button**: Placed at the end of the `Stack` to ensure high Z-index (clickable).
@@ -162,6 +163,11 @@ A comprehensive module for tracking weight with persistence and visualization.
         -   **Recommended Weight**: Automatically displayed if the user's height is set, regardless of weight history.
         -   **BMI Display**: Shows BMI, category, and gauge only if relevant weight data exists. Prompts user to add weight if missing.
         -   **Height Prompt**: Shows a specific call-to-action to set height only if it is completely missing from preferences.
+
+4.  **Weight History (`WeightHistoryScreen`)**:
+    -   **List View**: Displays all weight records sorted by newest first.
+    -   **Crud Operations**: Supports adding new weights and deleting existing ones using `DatabaseHelper`.
+    -   **Interactive**: Tapping delete prompts a confirmation dialog.
 
 ### B. Trackers Dashboard (`TrackersScreen`)
 Displays a grid of health metrics.

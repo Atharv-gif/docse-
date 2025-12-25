@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../services/database_helper.dart';
 import '../widgets/animated_gradient_background.dart';
 import '../theme/colors.dart';
+import 'weight_history_screen.dart';
 
 class WeightTrackerScreen extends StatefulWidget {
   const WeightTrackerScreen({super.key});
@@ -327,6 +328,28 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                         child: Text("No data available"),
                                       )
                                     : LineChart(_buildChartData(isDark)),
+                              ),
+                              const SizedBox(height: 16),
+                              Center(
+                                child: TextButton.icon(
+                                  onPressed: () async {
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const WeightHistoryScreen(),
+                                      ),
+                                    );
+                                    _loadData();
+                                  },
+                                  icon: const Icon(Icons.history),
+                                  label: const Text("View History"),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: isDark
+                                        ? AppColors.weight
+                                        : const Color(0xFF2D9F5D),
+                                  ),
+                                ),
                               ),
                               const SizedBox(height: 100),
                             ],
