@@ -374,16 +374,10 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
                               const SizedBox(height: 24),
 
                               // Recommendation Hint
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: primaryColor.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: primaryColor.withOpacity(0.2),
-                                  ),
-                                ),
+                              // Recommendation Hint
+                              _buildGlassContainer(
+                                context,
+                                borderRadius: BorderRadius.circular(16),
                                 child: Row(
                                   children: [
                                     Icon(
@@ -466,6 +460,31 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
     );
   }
 
+  Widget _buildGlassContainer(
+    BuildContext context, {
+    required Widget child,
+    BorderRadius? borderRadius,
+    EdgeInsets? padding,
+  }) {
+    return ClipRRect(
+      borderRadius: borderRadius ?? BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          padding: padding ?? const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white.withOpacity(0.05)
+                : Colors.white.withOpacity(0.4),
+            borderRadius: borderRadius ?? BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withOpacity(0.2)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   Widget _buildStatCard(
     BuildContext context,
     String label,
@@ -477,13 +496,9 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
   ) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withOpacity(0.2)),
-        ),
+      child: _buildGlassContainer(
+        context,
+        borderRadius: BorderRadius.circular(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -522,13 +537,8 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
     final double progress = (_currentIntake / _dailyGoal).clamp(0.0, 1.0);
     final int remaining = (_dailyGoal - _currentIntake).clamp(0, _dailyGoal);
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
-      ),
+    return _buildGlassContainer(
+      context,
       child: Column(
         children: [
           ClipRRect(
@@ -574,68 +584,65 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
       return today.subtract(Duration(days: 6 - index));
     });
 
-    return Container(
-      height: 200,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: days.map((date) {
-          final intake = _weeklyHistory[date] ?? 0;
-          final isGoalMet = intake >= _dailyGoal;
-          final isToday = date == today;
+    return _buildGlassContainer(
+      context,
+      child: SizedBox(
+        height: 200,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: days.map((date) {
+            final intake = _weeklyHistory[date] ?? 0;
+            final isGoalMet = intake >= _dailyGoal;
+            final isToday = date == today;
 
-          // Calculate height factor (max 1.0)
-          // Use a fixed max for scaling, e.g., goal * 1.5 or max intake in history
-          final maxVal = _dailyGoal * 1.2;
-          final heightFactor = (intake / maxVal).clamp(0.0, 1.0);
+            // Calculate height factor (max 1.0)
+            // Use a fixed max for scaling, e.g., goal * 1.5 or max intake in history
+            final maxVal = _dailyGoal * 1.2;
+            final heightFactor = (intake / maxVal).clamp(0.0, 1.0);
 
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              // Bar
-              Flexible(
-                child: Container(
-                  width: 30,
-                  height: 140 * heightFactor, // Max height 140
-                  decoration: BoxDecoration(
-                    color: isGoalMet
-                        ? primaryColor.withOpacity(0.8)
-                        : Colors.redAccent.withOpacity(0.6),
-                    borderRadius: BorderRadius.circular(8),
-                    border: isToday
-                        ? Border.all(color: Colors.white, width: 2)
-                        : null,
-                    boxShadow: [
-                      BoxShadow(
-                        color: (isGoalMet ? primaryColor : Colors.redAccent)
-                            .withOpacity(0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                // Bar
+                Flexible(
+                  child: Container(
+                    width: 30,
+                    height: 140 * heightFactor, // Max height 140
+                    decoration: BoxDecoration(
+                      color: isGoalMet
+                          ? primaryColor.withOpacity(0.8)
+                          : Colors.redAccent.withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(8),
+                      border: isToday
+                          ? Border.all(color: Colors.white, width: 2)
+                          : null,
+                      boxShadow: [
+                        BoxShadow(
+                          color: (isGoalMet ? primaryColor : Colors.redAccent)
+                              .withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              // Day Label
-              Text(
-                DateFormat('E').format(date), // Mon, Tue, etc.
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                  color: isToday
-                      ? Theme.of(context).textTheme.bodySmall?.color
-                      : Colors.grey,
+                const SizedBox(height: 8),
+                // Day Label
+                Text(
+                  DateFormat('E').format(date), // Mon, Tue, etc.
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                    color: isToday
+                        ? Theme.of(context).textTheme.bodySmall?.color
+                        : Colors.grey,
+                  ),
                 ),
-              ),
-            ],
-          );
-        }).toList(),
+              ],
+            );
+          }).toList(),
+        ),
       ),
     );
   }
@@ -652,7 +659,7 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
         ),
         const SizedBox(height: 16),
         SizedBox(
-          height: 100,
+          height: 120,
           child: ListView(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
@@ -733,14 +740,10 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
             }
           : null,
       borderRadius: BorderRadius.circular(20),
-      child: Container(
-        width: 100,
+      child: _buildGlassContainer(
+        context,
+        borderRadius: BorderRadius.circular(20),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withOpacity(0.2)),
-        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -770,17 +773,10 @@ class _HydrationTrackerScreenState extends State<HydrationTrackerScreen> {
     return InkWell(
       onTap: _addCustomContainer,
       borderRadius: BorderRadius.circular(20),
-      child: Container(
-        width: 100,
+      child: _buildGlassContainer(
+        context,
+        borderRadius: BorderRadius.circular(20),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: color.withOpacity(0.3),
-            style: BorderStyle.solid,
-          ),
-        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
