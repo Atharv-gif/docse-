@@ -1,18 +1,31 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'screens/login_screen.dart';
+import 'auth/auth_gate.dart';
 import 'theme/colors.dart';
 
-import 'dart:io';
-import 'package:flutter/foundation.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+Future<void> main() async {
+  // 🔑 THIS LINE WAS MISSING (CRITICAL)
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
+  // Desktop DB fix (correct)
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   }
+
+  // Firebase init (now safe)
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const MyApp());
 }
 
@@ -24,9 +37,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  final ValueNotifier<ThemeMode> _themeNotifier = ValueNotifier(
-    ThemeMode.system,
-  );
+  final ValueNotifier<ThemeMode> _themeNotifier =
+  ValueNotifier(ThemeMode.system);
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +46,6 @@ class _MyAppState extends State<MyApp> {
       valueListenable: _themeNotifier,
       builder: (context, currentMode, child) {
         return MaterialApp(
-          title: 'Vibrant Health',
           debugShowCheckedModeBanner: false,
           themeMode: currentMode,
           theme: ThemeData(
@@ -55,9 +66,12 @@ class _MyAppState extends State<MyApp> {
             useMaterial3: true,
             scaffoldBackgroundColor: AppColors.backgroundDark,
             cardColor: AppColors.cardDark,
-            textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
+            textTheme:
+            GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
           ),
-          home: LoginScreen(themeNotifier: _themeNotifier),
+
+          // ✅ AuthGate is correct
+          home: AuthGate(themeNotifier: _themeNotifier),
         );
       },
     );

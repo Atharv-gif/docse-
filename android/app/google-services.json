@@ -1,40 +1,48 @@
 {
   "project_info": {
-    "project_number": "560799581614",
-    "project_id": "medcortico-6bcea",
-    "storage_bucket": "medcortico-6bcea.firebasestorage.app"
+    "project_number": "326662766324",
+    "project_id": "docse-7d66b",
+    "storage_bucket": "docse-7d66b.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:560799581614:android:2f6eedf8f2de97fd63f43f",
+        "mobilesdk_app_id": "1:326662766324:android:a9cf2623687f85209528a1",
         "android_client_info": {
           "package_name": "com.medcortico.docse"
         }
       },
       "oauth_client": [
         {
-          "client_id": "560799581614-gsd0d1ljrajq8b2c0eb8v50es9pq2f8m.apps.googleusercontent.com",
+          "client_id": "326662766324-j9taroripduk5k6uijo6jo30lks1fhb4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.medcortico.docse",
+            "certificate_hash": "63a0598b8f7b79ad31540a5e5a276d91c40db738"
+          }
+        },
+        {
+          "client_id": "326662766324-o5k8d0ncs6vdk409b1cjdtvv7gepkbqo.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAMoRpckQo78Da046oEjfGleFME_QXaVVM"
+          "current_key": "AIzaSyAatEiseOgXxqtOFyovvjU028jdQMnE3Zg"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "560799581614-gsd0d1ljrajq8b2c0eb8v50es9pq2f8m.apps.googleusercontent.com",
+              "client_id": "326662766324-o5k8d0ncs6vdk409b1cjdtvv7gepkbqo.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "560799581614-34193q8aq9469068rglhqfqaboguhsln.apps.googleusercontent.com",
+              "client_id": "326662766324-110t6fhifks35dnjtpup3e8gamoeam6t.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.docse"
+                "bundle_id": "com.medcortico.docse"
               }
             }
           ]

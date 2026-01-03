@@ -41,50 +41,47 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBwALvBKXNh22T1-BDwBw9Bmq82IQWmCpo',
-    appId: '1:560799581614:web:325f3819e7cbe5b563f43f',
-    messagingSenderId: '560799581614',
-    projectId: 'medcortico-6bcea',
-    authDomain: 'medcortico-6bcea.firebaseapp.com',
-    storageBucket: 'medcortico-6bcea.firebasestorage.app',
-    measurementId: 'G-L82XQ8SPCS',
+    apiKey: 'AIzaSyCB8t4yhfmtEILrKtJ6VyQCyg63FbIPzV4',
+    appId: '1:326662766324:web:43fd8d3c9488aac99528a1',
+    messagingSenderId: '326662766324',
+    projectId: 'docse-7d66b',
+    authDomain: 'docse-7d66b.firebaseapp.com',
+    storageBucket: 'docse-7d66b.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAMoRpckQo78Da046oEjfGleFME_QXaVVM',
-    appId: '1:560799581614:android:2f6eedf8f2de97fd63f43f',
-    messagingSenderId: '560799581614',
-    projectId: 'medcortico-6bcea',
-    storageBucket: 'medcortico-6bcea.firebasestorage.app',
+    apiKey: 'AIzaSyAatEiseOgXxqtOFyovvjU028jdQMnE3Zg',
+    appId: '1:326662766324:android:a9cf2623687f85209528a1',
+    messagingSenderId: '326662766324',
+    projectId: 'docse-7d66b',
+    storageBucket: 'docse-7d66b.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAtyI7MeX6BN6cvp2o6uwnuKVfnNdOzPqQ',
-    appId: '1:560799581614:ios:0b35429ef3e58d4963f43f',
-    messagingSenderId: '560799581614',
-    projectId: 'medcortico-6bcea',
-    storageBucket: 'medcortico-6bcea.firebasestorage.app',
-    iosClientId: '560799581614-tc9gsl6629uogg0u2msiaamj8n398tnn.apps.googleusercontent.com',
+    apiKey: 'AIzaSyDQi6yaNnH9pqUrYZOL0wlshSaU28dOSBo',
+    appId: '1:326662766324:ios:c7baaecb4e2690939528a1',
+    messagingSenderId: '326662766324',
+    projectId: 'docse-7d66b',
+    storageBucket: 'docse-7d66b.firebasestorage.app',
     iosBundleId: 'com.medcortico.docse',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAtyI7MeX6BN6cvp2o6uwnuKVfnNdOzPqQ',
-    appId: '1:560799581614:ios:f0769e366f46cd1563f43f',
-    messagingSenderId: '560799581614',
-    projectId: 'medcortico-6bcea',
-    storageBucket: 'medcortico-6bcea.firebasestorage.app',
-    iosClientId: '560799581614-34193q8aq9469068rglhqfqaboguhsln.apps.googleusercontent.com',
-    iosBundleId: 'com.example.docse',
+    apiKey: 'AIzaSyDQi6yaNnH9pqUrYZOL0wlshSaU28dOSBo',
+    appId: '1:326662766324:ios:c7baaecb4e2690939528a1',
+    messagingSenderId: '326662766324',
+    projectId: 'docse-7d66b',
+    storageBucket: 'docse-7d66b.firebasestorage.app',
+    iosBundleId: 'com.medcortico.docse',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBwALvBKXNh22T1-BDwBw9Bmq82IQWmCpo',
-    appId: '1:560799581614:web:b1b3af47a2e5baf863f43f',
-    messagingSenderId: '560799581614',
-    projectId: 'medcortico-6bcea',
-    authDomain: 'medcortico-6bcea.firebaseapp.com',
-    storageBucket: 'medcortico-6bcea.firebasestorage.app',
-    measurementId: 'G-2V0JJ92V92',
+    apiKey: 'AIzaSyCB8t4yhfmtEILrKtJ6VyQCyg63FbIPzV4',
+    appId: '1:326662766324:web:f8f4da6743c7f5839528a1',
+    messagingSenderId: '326662766324',
+    projectId: 'docse-7d66b',
+    authDomain: 'docse-7d66b.firebaseapp.com',
+    storageBucket: 'docse-7d66b.firebasestorage.app',
   );
+
 }
